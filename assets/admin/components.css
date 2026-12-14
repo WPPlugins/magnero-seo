@@ -1,0 +1,2578 @@
+/*
+ * Magnero SEO admin: shared controls.
+ *
+ * Every rule starts with .magneroseo-admin, the wrapper of the page, so that the rest of the WordPress admin (menu, admin
+ * bar, other screens, meta boxes) is not touched. The markup of the form is the WordPress one (form-table, button,
+ * description); this file only dresses it. Selectors are a class more specific than the WordPress ones they replace, so
+ * that the order of the stylesheets does not matter.
+ *
+ * Icons are Hugeicons Free (Stroke Rounded), MIT License, copyright (c) 2025 Hugeicons: the unmodified files and their
+ * licence are in hugeicons/. A file is a mask, so an icon has the colour of the text around it (state colours and forced
+ * colours included) and stays crisp at any zoom. An icon is the empty ::before or ::after of an element, never a node of
+ * the page: it has no text, no name and nothing to focus, and wherever it stands the words are next to it. Where a shape is
+ * needed that no shipped icon has (a check mark, a chevron, a cross) it is drawn with borders, never with a picture.
+ *
+ * The parts of this file, in order: the page, focus, cards and badges, text helpers, fields, check boxes, radios and
+ * switches, buttons, the rows of a form, tables with their toolbars, messages, states (empty, error, loading, no permission,
+ * not connected), numbers and progress, details, dialogs, drawers and toasts, information bubbles, code and the embedded
+ * variant for the classic editor and the term screens. Nothing here moves on its own: a busy control shows an hourglass, not a
+ * spinner, so that the rule for reduced motion needs no exception.
+ */
+.magneroseo-admin,
+.magneroseo-admin *,
+.magneroseo-admin *::before,
+.magneroseo-admin *::after {
+	box-sizing: border-box;
+}
+
+.magneroseo-admin {
+	color: var(--o-text);
+	font-family: var(--o-font);
+	font-size: 14px;
+	line-height: 1.55;
+	-webkit-font-smoothing: antialiased;
+}
+
+.magneroseo-admin [hidden] {
+	display: none !important;
+}
+
+/* WordPress already provides the Magnero SEO navigation. The content shell is therefore one full-width column. */
+.magneroseo-admin .magneroseo-shell {
+	grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.magneroseo-admin h1,
+.magneroseo-admin h2,
+.magneroseo-admin h3,
+.magneroseo-admin h4 {
+	margin: 0;
+	padding: 0;
+	color: var(--o-ink);
+	font-family: var(--o-font);
+	font-weight: 700;
+	line-height: 1.25;
+}
+
+.magneroseo-admin p {
+	margin: 0 0 var(--o-space-3);
+	font-size: 14px;
+}
+
+.magneroseo-admin a {
+	color: var(--o-primary);
+	text-underline-offset: 3px;
+}
+
+.magneroseo-admin a:hover {
+	color: var(--o-primary-hover);
+}
+
+.magneroseo-admin code {
+	padding: 1px 5px;
+	border-radius: 4px;
+	background: var(--o-soft);
+	color: var(--o-ink);
+	font-size: 12.5px;
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-admin fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.magneroseo-admin legend {
+	padding: 0;
+	color: var(--o-ink);
+	font-weight: 650;
+}
+
+/* Focus: a visible ring on every control, in a colour that is at least 3:1 against white, mist and the navy header. */
+.magneroseo-admin a:focus,
+.magneroseo-admin button:focus,
+.magneroseo-admin input:focus,
+.magneroseo-admin select:focus,
+.magneroseo-admin textarea:focus,
+.magneroseo-admin summary:focus,
+.magneroseo-admin [tabindex]:focus {
+	box-shadow: none;
+	outline: none;
+}
+
+.magneroseo-admin a:focus-visible,
+.magneroseo-admin button:focus-visible,
+.magneroseo-admin input:focus-visible,
+.magneroseo-admin select:focus-visible,
+.magneroseo-admin textarea:focus-visible,
+.magneroseo-admin summary:focus-visible,
+.magneroseo-admin [tabindex]:focus-visible {
+	outline: 3px solid var(--o-focus);
+	outline-offset: 3px;
+}
+
+.magneroseo-admin [data-screen]:focus,
+.magneroseo-admin [data-screen]:focus-visible {
+	outline: none;
+}
+
+.magneroseo-admin .screen-reader-text:focus {
+	box-shadow: none;
+}
+
+/* The skip link is the first stop of the page: it is clipped to nothing (still a link in the accessibility tree and in the tab order, never display:none) until it has focus. It is clipped, not
+   moved by a percentage of its own height, because the wrapper does not start at the top of the window (the admin bar, the notices above it), so a link only shifted up from the wrapper stays in view. */
+.magneroseo-admin .magneroseo-skip {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: var(--o-space-4);
+	z-index: 5;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	border: 0;
+	white-space: nowrap;
+	background: var(--o-ink);
+	color: #fff;
+	font-weight: 700;
+}
+
+.magneroseo-admin .magneroseo-skip:focus,
+.magneroseo-admin .magneroseo-skip:focus-visible {
+	width: auto;
+	height: auto;
+	margin: 0;
+	padding: var(--o-space-2) var(--o-space-4);
+	overflow: visible;
+	clip: auto;
+	clip-path: none;
+	border-radius: 0 0 var(--o-radius-small) var(--o-radius-small);
+	color: #fff;
+	outline-color: var(--o-peach);
+}
+
+/* Cards and badges. */
+.magneroseo-admin .magneroseo-card {
+	margin: 0 0 var(--o-space-4);
+	padding: var(--o-space-5);
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius);
+	background: var(--o-surface);
+	box-shadow: 0 2px 4px #0b1e4303;
+	min-width: 0;
+}
+
+.magneroseo-admin .magneroseo-card > :last-child {
+	margin-bottom: 0;
+}
+
+.magneroseo-admin .magneroseo-card h3 {
+	margin-bottom: var(--o-space-3);
+	font-size: 16px;
+}
+
+.magneroseo-admin .magneroseo-card h4 {
+	margin-bottom: var(--o-space-3);
+	font-size: 15px;
+}
+
+.magneroseo-admin .magneroseo-card > header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: var(--o-space-2) var(--o-space-3);
+	margin-bottom: var(--o-space-3);
+}
+
+.magneroseo-admin .magneroseo-card > header h3,
+.magneroseo-admin .magneroseo-card > header h4 {
+	margin: 0;
+}
+
+.magneroseo-admin .magneroseo-card.is-quiet {
+	background: var(--o-surface-quiet);
+	box-shadow: none;
+}
+
+/* A badge is the original badge: a small square-cornered label with its words, its icon and its state colour. */
+.magneroseo-admin .magneroseo-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 2px 7px;
+	border: 1px solid var(--o-border);
+	border-radius: 5px;
+	background: var(--o-bg);
+	color: var(--o-muted);
+	font-size: 11px;
+	font-weight: 650;
+	line-height: 1.6;
+	white-space: nowrap;
+}
+
+.magneroseo-admin .magneroseo-badge.is-neutral {
+	border-color: var(--o-border);
+	background: var(--o-bg);
+	color: var(--o-muted);
+}
+
+.magneroseo-admin .magneroseo-badge.is-success {
+	border-color: #d2e8d8;
+	background: var(--o-success-soft);
+	color: var(--o-success);
+}
+
+.magneroseo-admin .magneroseo-badge.is-warning {
+	border-color: #efdfba;
+	background: var(--o-warning-soft);
+	color: var(--o-warning);
+}
+
+.magneroseo-admin .magneroseo-badge.is-danger {
+	border-color: #edcfc8;
+	background: var(--o-danger-soft);
+	color: var(--o-danger);
+}
+
+.magneroseo-admin .magneroseo-badge.is-primary,
+.magneroseo-admin .magneroseo-badge.is-info {
+	border-color: var(--o-border);
+	background: var(--o-soft);
+	color: var(--o-primary);
+}
+
+.magneroseo-admin .magneroseo-badge.is-soon {
+	border-color: var(--o-peach);
+	background: var(--o-peach);
+	color: var(--o-accent-ink);
+}
+
+/* Icons: the shared shape (the file is chosen below, where the icon is placed). */
+.magneroseo-admin .magneroseo-badge::before,
+.magneroseo-admin .magneroseo-note::before,
+.magneroseo-admin .magneroseo-planned-state::before,
+.magneroseo-admin .magneroseo-save-status::before,
+.magneroseo-admin .magneroseo-link::after,
+.magneroseo-admin .magneroseo-discard::before,
+.magneroseo-admin .notice-success::before,
+.magneroseo-admin .notice-warning::before,
+.magneroseo-admin .notice-error::before,
+.magneroseo-admin .notice-info::before,
+.magneroseo-admin .magneroseo-screen-head h2::before,
+.magneroseo-admin .magneroseo-nav-icon::before,
+.magneroseo-admin .magneroseo-help-icon::before,
+.magneroseo-admin .magneroseo-module-icon::before,
+.magneroseo-admin .magneroseo-module-state::before,
+.magneroseo-admin .magneroseo-mark::before,
+.magneroseo-admin .magneroseo-state-icon::before,
+.magneroseo-admin .magneroseo-field-error::before,
+.magneroseo-admin .magneroseo-search::before,
+.magneroseo-admin .button.is-busy::before,
+.magneroseo-admin .magneroseo-toast::before,
+.magneroseo-admin .magneroseo-metric.is-warning .magneroseo-metric-label::before,
+.magneroseo-admin .magneroseo-metric.is-danger .magneroseo-metric-label::before {
+	content: "";
+	flex: none;
+	display: inline-block;
+	width: var(--o-icon-size-small);
+	height: var(--o-icon-size-small);
+	background-color: currentcolor;
+	forced-color-adjust: none;
+	-webkit-mask-position: center;
+	mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-size: contain;
+	mask-size: contain;
+}
+
+/* A badge starts with the icon of its state: off, running, not running or failed, and soon. */
+.magneroseo-admin .magneroseo-badge::before {
+	width: 14px;
+	height: 14px;
+	-webkit-mask-image: url("hugeicons/minus-sign-circle.svg");
+	mask-image: url("hugeicons/minus-sign-circle.svg");
+}
+
+.magneroseo-admin .magneroseo-badge.is-success::before {
+	-webkit-mask-image: url("hugeicons/checkmark-circle-02.svg");
+	mask-image: url("hugeicons/checkmark-circle-02.svg");
+}
+
+.magneroseo-admin .magneroseo-badge.is-warning::before {
+	-webkit-mask-image: url("hugeicons/alert-02.svg");
+	mask-image: url("hugeicons/alert-02.svg");
+}
+
+.magneroseo-admin .magneroseo-badge.is-danger::before {
+	-webkit-mask-image: url("hugeicons/alert-circle.svg");
+	mask-image: url("hugeicons/alert-circle.svg");
+}
+
+.magneroseo-admin .magneroseo-badge.is-primary::before,
+.magneroseo-admin .magneroseo-badge.is-info::before {
+	-webkit-mask-image: url("hugeicons/information-circle.svg");
+	mask-image: url("hugeicons/information-circle.svg");
+}
+
+.magneroseo-admin .magneroseo-badge.is-soon::before {
+	-webkit-mask-image: url("hugeicons/hourglass.svg");
+	mask-image: url("hugeicons/hourglass.svg");
+}
+
+/* A chip is a short value that can be taken away; a token is a piece of a template that is put into a field. */
+.magneroseo-admin .magneroseo-chips {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--o-space-2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.magneroseo-admin .magneroseo-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--o-space-1);
+	max-width: 100%;
+	min-height: 28px;
+	padding: 0 10px;
+	border: 1px solid var(--o-border);
+	border-radius: 999px;
+	background: var(--o-soft);
+	color: var(--o-ink);
+	font-size: 13px;
+	font-weight: 650;
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-admin .magneroseo-chip button {
+	display: inline-grid;
+	place-items: center;
+	width: 20px;
+	height: 20px;
+	margin: 0 -6px 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: var(--o-muted);
+	font: inherit;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.magneroseo-admin .magneroseo-chip button:hover {
+	background: var(--o-border);
+	color: var(--o-ink);
+}
+
+.magneroseo-admin .magneroseo-token {
+	display: inline-flex;
+	align-items: center;
+	min-height: 28px;
+	margin: 0;
+	padding: 0 10px;
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius-small);
+	background: var(--o-surface);
+	color: var(--o-ink);
+	font-family: var(--o-font-mono);
+	font-size: 12.5px;
+	cursor: pointer;
+}
+
+.magneroseo-admin .magneroseo-token:hover {
+	border-color: var(--o-primary);
+	background: var(--o-soft);
+}
+
+/* Text helpers. */
+.magneroseo-admin .description,
+.magneroseo-admin .magneroseo-note,
+.magneroseo-admin .magneroseo-lede {
+	color: var(--o-muted);
+	font-size: 13px;
+}
+
+.magneroseo-admin .description {
+	margin: var(--o-space-2) 0 0;
+}
+
+.magneroseo-admin .magneroseo-note {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--o-space-2);
+	margin-top: var(--o-space-3);
+}
+
+.magneroseo-admin .magneroseo-note::before {
+	margin-top: 2px;
+	background-color: var(--o-primary);
+	-webkit-mask-image: url("hugeicons/information-circle.svg");
+	mask-image: url("hugeicons/information-circle.svg");
+}
+
+.magneroseo-admin .magneroseo-muted {
+	color: var(--o-muted);
+}
+
+.magneroseo-admin .magneroseo-small {
+	font-size: 13px;
+}
+
+.magneroseo-admin .magneroseo-block {
+	display: block;
+}
+
+.magneroseo-admin .magneroseo-nowrap {
+	white-space: nowrap;
+}
+
+/* A link that leads on is the original link button: bold, teal, no underline, with its arrow. */
+.magneroseo-admin .magneroseo-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.magneroseo-admin .magneroseo-link:hover {
+	text-decoration: underline;
+}
+
+.magneroseo-admin .magneroseo-link::after {
+	-webkit-mask-image: url("hugeicons/arrow-right-02.svg");
+	mask-image: url("hugeicons/arrow-right-02.svg");
+}
+
+[dir="rtl"] .magneroseo-admin .magneroseo-link::after {
+	transform: scaleX(-1);
+}
+
+.magneroseo-admin .magneroseo-list {
+	margin: 0;
+	padding-inline-start: 20px;
+	columns: 2 220px;
+	column-gap: var(--o-space-5);
+}
+
+.magneroseo-admin .magneroseo-list li {
+	margin: 0 0 var(--o-space-2);
+	break-inside: avoid;
+}
+
+.magneroseo-admin .magneroseo-facts {
+	margin: 0;
+}
+
+.magneroseo-admin .magneroseo-facts > div {
+	display: grid;
+	grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
+	gap: var(--o-space-4);
+	padding: var(--o-space-3) 0;
+	border-top: 1px solid var(--o-border);
+}
+
+.magneroseo-admin .magneroseo-facts > div:first-child {
+	border-top: 0;
+}
+
+.magneroseo-admin .magneroseo-facts dt {
+	color: var(--o-ink);
+	font-weight: 650;
+}
+
+.magneroseo-admin .magneroseo-facts dd {
+	margin: 0;
+}
+
+/* Fields: one look for every kind of box that takes text, a date, a number, a file or a choice. */
+.magneroseo-admin input[type="text"],
+.magneroseo-admin input[type="url"],
+.magneroseo-admin input[type="number"],
+.magneroseo-admin input[type="search"],
+.magneroseo-admin input[type="tel"],
+.magneroseo-admin input[type="email"],
+.magneroseo-admin input[type="password"],
+.magneroseo-admin input[type="date"],
+.magneroseo-admin input[type="datetime-local"],
+.magneroseo-admin input[type="time"],
+.magneroseo-admin input[type="month"],
+.magneroseo-admin textarea,
+.magneroseo-admin select {
+	min-height: var(--o-field-height);
+	max-width: 100%;
+	padding: 9px 12px;
+	border: 1px solid var(--o-control-border);
+	border-radius: var(--o-radius-small);
+	background-color: var(--o-surface);
+	box-shadow: none;
+	color: var(--o-text);
+	font-family: var(--o-font);
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+.magneroseo-admin textarea {
+	min-height: 98px;
+	padding: 9px 12px;
+	line-height: 1.5;
+	resize: vertical;
+}
+
+.magneroseo-admin textarea.code,
+.magneroseo-admin textarea.magneroseo-mono {
+	font-family: var(--o-font-mono);
+	font-size: 13px;
+}
+
+.magneroseo-admin select {
+	padding-inline-end: 32px;
+}
+
+.magneroseo-admin input[type="text"]:hover,
+.magneroseo-admin input[type="url"]:hover,
+.magneroseo-admin input[type="number"]:hover,
+.magneroseo-admin input[type="search"]:hover,
+.magneroseo-admin input[type="tel"]:hover,
+.magneroseo-admin input[type="email"]:hover,
+.magneroseo-admin input[type="password"]:hover,
+.magneroseo-admin input[type="date"]:hover,
+.magneroseo-admin input[type="datetime-local"]:hover,
+.magneroseo-admin input[type="time"]:hover,
+.magneroseo-admin input[type="month"]:hover,
+.magneroseo-admin textarea:hover,
+.magneroseo-admin select:hover {
+	border-color: var(--o-primary);
+}
+
+.magneroseo-admin input::placeholder,
+.magneroseo-admin textarea::placeholder {
+	color: var(--o-muted);
+	opacity: 1;
+}
+
+.magneroseo-admin input[type="text"]:disabled,
+.magneroseo-admin input[type="url"]:disabled,
+.magneroseo-admin input[type="number"]:disabled,
+.magneroseo-admin input[type="search"]:disabled,
+.magneroseo-admin input[type="tel"]:disabled,
+.magneroseo-admin input[type="email"]:disabled,
+.magneroseo-admin input[type="password"]:disabled,
+.magneroseo-admin input[type="date"]:disabled,
+.magneroseo-admin input[type="datetime-local"]:disabled,
+.magneroseo-admin input[type="time"]:disabled,
+.magneroseo-admin input[type="month"]:disabled,
+.magneroseo-admin textarea:disabled,
+.magneroseo-admin select:disabled,
+.magneroseo-admin input[readonly],
+.magneroseo-admin textarea[readonly] {
+	border-color: var(--o-border);
+	background-color: var(--o-disabled-bg);
+	color: var(--o-muted);
+	cursor: not-allowed;
+}
+
+.magneroseo-admin input[aria-invalid="true"],
+.magneroseo-admin textarea[aria-invalid="true"],
+.magneroseo-admin select[aria-invalid="true"] {
+	border-color: var(--o-danger);
+	background-color: var(--o-danger-soft);
+}
+
+.magneroseo-admin input[type="file"] {
+	max-width: 100%;
+	padding: 6px;
+	border: 1px dashed var(--o-control-border);
+	border-radius: var(--o-radius-small);
+	background: var(--o-surface-quiet);
+	color: var(--o-text);
+	font-family: var(--o-font);
+	font-size: 13px;
+}
+
+.magneroseo-admin input[type="file"]::file-selector-button {
+	margin-inline-end: var(--o-space-3);
+	padding: 6px 14px;
+	border: 1px solid var(--o-primary);
+	border-radius: var(--o-radius-small);
+	background: var(--o-surface);
+	color: var(--o-primary);
+	font-family: var(--o-font);
+	font-size: 13px;
+	font-weight: 650;
+	cursor: pointer;
+}
+
+.magneroseo-admin input[type="file"]::file-selector-button:hover {
+	border-color: var(--o-primary-hover);
+	background: var(--o-soft);
+}
+
+.magneroseo-admin .large-text,
+.magneroseo-admin .regular-text {
+	width: 100%;
+}
+
+/* Also for a number field: WordPress's own input[type="number"].small-text (65 px) is more specific than the class alone and cut a value such as 50000. */
+.magneroseo-admin .small-text,
+.magneroseo-admin input[type="number"].small-text {
+	width: 9em;
+}
+
+/* A field with its label, its note and the sentence that says what is wrong with it. */
+.magneroseo-admin .magneroseo-field {
+	display: grid;
+	gap: var(--o-space-1);
+	margin: 0 0 var(--o-space-4);
+	min-width: 0;
+}
+
+.magneroseo-admin .magneroseo-field > label,
+.magneroseo-admin .magneroseo-field > .magneroseo-field-label {
+	color: var(--o-ink);
+	font-weight: 650;
+}
+
+.magneroseo-admin .magneroseo-field-hint {
+	margin: 0;
+	color: var(--o-muted);
+	font-size: 13px;
+}
+
+.magneroseo-admin .magneroseo-field-error {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	margin: var(--o-space-1) 0 0;
+	color: var(--o-danger);
+	font-size: 13px;
+	font-weight: 650;
+}
+
+.magneroseo-admin .magneroseo-field-error::before {
+	margin-top: 2px;
+	-webkit-mask-image: url("hugeicons/alert-circle.svg");
+	mask-image: url("hugeicons/alert-circle.svg");
+}
+
+.magneroseo-admin .magneroseo-field-counter {
+	margin: 0;
+	color: var(--o-muted);
+	font-size: 12px;
+	text-align: end;
+}
+
+.magneroseo-admin .magneroseo-field-counter.is-over {
+	color: var(--o-danger);
+	font-weight: 700;
+}
+
+.magneroseo-admin .magneroseo-input-group {
+	display: flex;
+	align-items: stretch;
+	flex-wrap: wrap;
+	gap: var(--o-space-2);
+}
+
+.magneroseo-admin .magneroseo-input-group > input,
+.magneroseo-admin .magneroseo-input-group > select {
+	flex: 1 1 200px;
+	min-width: 0;
+}
+
+/* A search box: the icon sits inside the field, at its start. */
+.magneroseo-admin .magneroseo-search {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	min-width: 220px;
+	max-width: 100%;
+}
+
+.magneroseo-admin .magneroseo-search::before {
+	position: absolute;
+	inset-inline-start: 12px;
+	width: 16px;
+	height: 16px;
+	color: var(--o-muted);
+	pointer-events: none;
+	-webkit-mask-image: url("hugeicons/search-list-01.svg");
+	mask-image: url("hugeicons/search-list-01.svg");
+}
+
+.magneroseo-admin .magneroseo-search input[type="search"],
+.magneroseo-admin .magneroseo-search input[type="text"] {
+	width: 100%;
+	padding-inline-start: 36px;
+}
+
+/* Toolbar filters use a compact 28 px choice inside 3 px padding. Keep their
+   neighbouring search field on the same baseline instead of leaving it taller. */
+.magneroseo-admin .magneroseo-toolbar .magneroseo-search input[type="search"],
+.magneroseo-admin .magneroseo-toolbar .magneroseo-search input[type="text"] {
+	height: 34px;
+	min-height: 34px;
+	padding-block: 6px;
+}
+
+/* A group of choices on one line (check boxes, radios) instead of an inline style. */
+.magneroseo-admin .magneroseo-choices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--o-space-2) var(--o-space-5);
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.magneroseo-admin .magneroseo-choice {
+	display: inline-flex;
+	align-items: center;
+	cursor: pointer;
+}
+
+/*
+ * A check box is a square box: it selects a row, confirms an action or picks one of several choices, and it stays a box in every
+ * list and table. Only an explicit on/off setting is a switch: its label has the class magneroseo-toggle-label, or the box has
+ * magneroseo-checkswitch. A radio is a round box. Both draw their mark with borders (no picture, no font).
+ */
+.magneroseo-admin input[type="checkbox"],
+.magneroseo-admin input[type="radio"] {
+	position: relative;
+	display: inline-block;
+	flex: none;
+	width: var(--o-check-size);
+	min-width: var(--o-check-size);
+	height: var(--o-check-size);
+	margin: 0 var(--o-space-2) 0 0;
+	padding: 0 !important;
+	border: 1.5px solid var(--o-control-border);
+	border-radius: 5px;
+	background: var(--o-surface);
+	box-shadow: none;
+	vertical-align: middle;
+	cursor: pointer;
+	appearance: none;
+	-webkit-appearance: none;
+}
+
+.magneroseo-admin input[type="radio"] {
+	border-radius: 50%;
+}
+
+.magneroseo-admin input[type="checkbox"]::before,
+.magneroseo-admin input[type="radio"]::before {
+	content: none;
+}
+
+.magneroseo-admin input[type="checkbox"]:hover,
+.magneroseo-admin input[type="radio"]:hover {
+	border-color: var(--o-primary);
+}
+
+.magneroseo-admin input[type="checkbox"]:checked,
+.magneroseo-admin input[type="checkbox"]:indeterminate,
+.magneroseo-admin input[type="radio"]:checked {
+	border-color: var(--o-primary);
+	background: var(--o-primary);
+}
+
+.magneroseo-admin input[type="checkbox"]:checked::before,
+.magneroseo-admin input[type="radio"]:checked::before {
+	content: none;
+}
+
+.magneroseo-admin input[type="checkbox"]:checked::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	inset-inline-start: 6px;
+	width: 5px;
+	height: 10px;
+	border: solid #fff;
+	border-width: 0 2px 2px 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	transform: rotate(45deg);
+}
+
+.magneroseo-admin input[type="checkbox"]:indeterminate::after {
+	content: "";
+	position: absolute;
+	top: 7px;
+	inset-inline-start: 4px;
+	width: 10px;
+	height: 2px;
+	border: 0;
+	border-radius: 1px;
+	background: #fff;
+	box-shadow: none;
+	transform: none;
+}
+
+.magneroseo-admin input[type="radio"]:checked {
+	box-shadow: inset 0 0 0 3px var(--o-surface);
+}
+
+.magneroseo-admin input[type="checkbox"]:disabled,
+.magneroseo-admin input[type="radio"]:disabled {
+	cursor: not-allowed;
+	opacity: 0.55;
+}
+
+/* The switch is the original switch: a 36 x 22 track, grey off and teal on, with a 16 px white knob 2 px from the edge that moves 14 px. */
+.magneroseo-admin .magneroseo-toggle-label input[type="checkbox"],
+.magneroseo-admin input[type="checkbox"].magneroseo-checkswitch {
+	width: 36px;
+	min-width: 36px;
+	height: 22px;
+	border: 1px solid var(--o-switch-off-border);
+	border-radius: 15px;
+	background: var(--o-switch-off);
+	transition: background-color 0.15s;
+}
+
+.magneroseo-admin .magneroseo-toggle-label input[type="checkbox"]::after,
+.magneroseo-admin input[type="checkbox"].magneroseo-checkswitch::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	inset-inline-start: 2px;
+	width: 16px;
+	height: 16px;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 3px #0002;
+	transform: none;
+	transition: transform 0.15s;
+}
+
+.magneroseo-admin .magneroseo-toggle-label input[type="checkbox"]:checked,
+.magneroseo-admin input[type="checkbox"].magneroseo-checkswitch:checked {
+	border-color: var(--o-primary);
+	background: var(--o-primary);
+}
+
+.magneroseo-admin .magneroseo-toggle-label input[type="checkbox"]:checked::after,
+.magneroseo-admin input[type="checkbox"].magneroseo-checkswitch:checked::after {
+	top: 2px;
+	inset-inline-start: 2px;
+	width: 16px;
+	height: 16px;
+	border: 0;
+	background: #fff;
+	transform: translateX(14px);
+}
+
+[dir="rtl"] .magneroseo-admin .magneroseo-toggle-label input[type="checkbox"]:checked::after,
+[dir="rtl"] .magneroseo-admin input[type="checkbox"].magneroseo-checkswitch:checked::after {
+	transform: translateX(-14px);
+}
+
+/* The words beside a switch are set in the row's own text, so the label gets a gap to the switch. */
+.magneroseo-admin .magneroseo-toggle-label input[type="checkbox"] {
+	margin-inline-end: 10px;
+}
+
+.magneroseo-admin td > label:not(.screen-reader-text),
+.magneroseo-admin .magneroseo-toggle-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0;
+	cursor: pointer;
+}
+
+/* Buttons. */
+/* A button is the original button: 40 px high, 7 px corners, a quiet border, 13 px words; primary is teal, danger is the soft red, small is 32 px. */
+.magneroseo-admin .button,
+.magneroseo-admin .button-primary,
+.magneroseo-admin .button-secondary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: var(--o-control-height);
+	padding: 8px 15px;
+	border-radius: var(--o-radius-small);
+	box-shadow: none;
+	font-family: var(--o-font);
+	font-size: 13px;
+	font-weight: 650;
+	line-height: 1.3;
+	text-align: center;
+	text-decoration: none;
+	text-shadow: none;
+	transition: background-color 0.15s, border-color 0.15s;
+}
+
+.magneroseo-admin .button.button-small,
+.magneroseo-admin .button-small {
+	min-height: var(--o-control-height-small);
+	padding: 4px 11px;
+	font-size: 12px;
+	line-height: 1.3;
+}
+
+.magneroseo-admin .button.button-primary {
+	border-color: var(--o-primary);
+	background: var(--o-primary);
+	color: var(--o-primary-ink);
+}
+
+.magneroseo-admin .button.button-primary:hover,
+.magneroseo-admin .button.button-primary:active {
+	border-color: var(--o-primary-hover);
+	background: var(--o-primary-hover);
+	color: var(--o-primary-ink);
+}
+
+.magneroseo-admin .button.button-primary:disabled,
+.magneroseo-admin .button.button-primary[disabled] {
+	border-color: var(--o-border);
+	background: #e6e9ee;
+	color: var(--o-muted);
+	cursor: not-allowed;
+}
+
+.magneroseo-admin .button.button-secondary,
+.magneroseo-admin .button:not(.button-primary) {
+	border-color: var(--o-border);
+	background: var(--o-surface);
+	color: var(--o-text);
+}
+
+.magneroseo-admin .button.button-secondary:hover,
+.magneroseo-admin .button:not(.button-primary):hover {
+	border-color: var(--o-hover-border);
+	background: var(--o-soft);
+	color: var(--o-text);
+}
+
+/* The quiet button of the original: no border and no fill until it is hovered (Discard changes). */
+.magneroseo-admin .button.magneroseo-button-quiet,
+.magneroseo-admin .button.magneroseo-discard {
+	border-color: transparent;
+	background: transparent;
+	color: var(--o-muted);
+}
+
+.magneroseo-admin .button.magneroseo-button-quiet:hover,
+.magneroseo-admin .button.magneroseo-discard:hover {
+	border-color: var(--o-hover-border);
+	background: var(--o-soft);
+	color: var(--o-text);
+}
+
+.magneroseo-admin .button.button-secondary:disabled,
+.magneroseo-admin .button:not(.button-primary):disabled,
+.magneroseo-admin .button:not(.button-primary)[disabled],
+.magneroseo-admin .button:not(.button-primary)[aria-disabled="true"] {
+	border-color: var(--o-border);
+	background: var(--o-disabled-bg);
+	color: var(--o-muted);
+	cursor: not-allowed;
+}
+
+.magneroseo-admin .button.magneroseo-button-danger {
+	border-color: #e5c0ba;
+	background: var(--o-danger-soft);
+	color: var(--o-danger);
+}
+
+.magneroseo-admin .button.magneroseo-button-danger:hover {
+	border-color: var(--o-danger);
+	background: var(--o-danger-soft);
+	color: var(--o-danger);
+}
+
+.magneroseo-admin .button.button-primary.magneroseo-button-danger {
+	border-color: var(--o-danger);
+	background: var(--o-danger);
+	color: #fff;
+}
+
+.magneroseo-admin .button.button-primary.magneroseo-button-danger:hover {
+	background: #8f2f29;
+	border-color: #8f2f29;
+	color: #fff;
+}
+
+/* A control that is busy: an hourglass before the words, the pointer says so, and a second press does nothing. */
+.magneroseo-admin .button.is-busy,
+.magneroseo-admin .button[aria-busy="true"] {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	cursor: progress;
+}
+
+.magneroseo-admin .button.is-busy::before,
+.magneroseo-admin .button[aria-busy="true"]::before {
+	-webkit-mask-image: url("hugeicons/hourglass.svg");
+	mask-image: url("hugeicons/hourglass.svg");
+}
+
+.magneroseo-admin .magneroseo-discard {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.magneroseo-admin .magneroseo-discard::before {
+	-webkit-mask-image: url("hugeicons/undo.svg");
+	mask-image: url("hugeicons/undo.svg");
+}
+
+/* A button that is only a symbol (a cross, a chevron): square, with its name in aria-label. */
+.magneroseo-admin .magneroseo-icon-button {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	width: 36px;
+	min-width: 36px;
+	height: 36px;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius-small);
+	background: var(--o-surface);
+	color: var(--o-ink);
+	font-family: var(--o-font);
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.magneroseo-admin .magneroseo-icon-button:hover {
+	border-color: var(--o-primary);
+	background: var(--o-soft);
+}
+
+.magneroseo-admin .magneroseo-icon-button[aria-pressed="true"] {
+	border-color: var(--o-primary);
+	background: var(--o-primary);
+	color: #fff;
+}
+
+.magneroseo-admin .magneroseo-icon-button:disabled {
+	border-color: var(--o-border);
+	color: var(--o-muted);
+	cursor: not-allowed;
+}
+
+/* A button that reads as a link, for a small action inside a sentence or a row. */
+.magneroseo-admin .magneroseo-link-button {
+	display: inline;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--o-primary);
+	font: inherit;
+	font-weight: 650;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.magneroseo-admin .magneroseo-link-button:hover {
+	color: var(--o-primary-hover);
+}
+
+.magneroseo-admin .magneroseo-actions,
+.magneroseo-admin .magneroseo-inline-actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--o-space-2) var(--o-space-3);
+	margin: var(--o-space-3) 0 0;
+}
+
+.magneroseo-admin .magneroseo-inline-actions {
+	display: inline-flex;
+	margin: 0;
+}
+
+.magneroseo-admin form.magneroseo-inline-form,
+.magneroseo-admin .magneroseo-inline-form {
+	display: inline-flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--o-space-2);
+	margin: 0;
+}
+
+.magneroseo-admin form.magneroseo-inline-form.is-block {
+	display: flex;
+}
+
+/*
+ * The rows of the form are the rows of the original design: WordPress' form-table (a table that only lays out, role presentation) is drawn as a list of rows,
+ * each a 210 px column for the label and its note and a column for the control, 20 px apart, 22 px above and below, with a line between the rows. The markup
+ * stays the table of WordPress (so every field keeps its place, its name and its label); only its boxes are laid out as the rows of the design.
+ */
+.magneroseo-admin .form-table,
+.magneroseo-admin .form-table tbody {
+	display: block;
+	width: 100%;
+	margin: 0;
+}
+
+.magneroseo-admin .form-table tr {
+	display: grid;
+	grid-template-columns: 210px minmax(0, 1fr);
+	gap: var(--o-space-5) 20px;
+	padding: 22px 0;
+	border-bottom: 1px solid var(--o-border);
+}
+
+.magneroseo-admin .form-table tr:last-child {
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+
+.magneroseo-admin .form-table th,
+.magneroseo-admin .form-table td {
+	display: block;
+	width: auto;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font-size: 14px;
+	line-height: 1.5;
+	vertical-align: top;
+}
+
+.magneroseo-admin .form-table th {
+	grid-column: 1;
+	color: var(--o-ink);
+	font-size: 12px;
+	font-weight: 600;
+	text-align: start;
+}
+
+.magneroseo-admin .form-table td {
+	grid-column: 2;
+	min-width: 0;
+}
+
+.magneroseo-admin .form-table td > .large-text,
+.magneroseo-admin .form-table td > select,
+.magneroseo-admin .form-table td > textarea {
+	width: 100%;
+}
+
+.magneroseo-admin .form-table td .description:first-child {
+	margin-top: 0;
+}
+
+.magneroseo-admin .form-table td > .description {
+	max-width: 62ch;
+	margin-top: var(--o-space-2);
+	font-size: 10px;
+}
+
+.magneroseo-admin .form-table td > p {
+	margin-bottom: var(--o-space-2);
+}
+
+/* A row that has a heading cell only (a note over the whole width) and the cells of a table inside a row keep their own look. */
+.magneroseo-admin .form-table th[colspan],
+.magneroseo-admin .form-table td[colspan] {
+	grid-column: 1 / -1;
+}
+
+/*
+ * Tables of rows: a table is printed in a wrapper that scrolls sideways when the window is narrow. The wrapper has a name and
+ * takes focus (role region, tabindex 0, aria-label: the page prints them, and the script fills in what is missing), so that a
+ * person who uses the keyboard can scroll it.
+ */
+.magneroseo-admin .magneroseo-table-wrap {
+	max-width: 100%;
+	overflow-x: auto;
+	border: 1px solid var(--o-border);
+	border-radius: 9px;
+}
+
+.magneroseo-admin .magneroseo-table-wrap:focus-visible {
+	outline-offset: -3px;
+}
+
+.magneroseo-admin table.magneroseo-table {
+	width: 100%;
+	min-width: 560px;
+	margin: 0;
+	font-size: 13px;
+	border: 0;
+	border-collapse: collapse;
+	box-shadow: none;
+}
+
+.magneroseo-admin table.magneroseo-table th {
+	padding: 13px var(--o-space-4);
+	border-bottom: 1px solid var(--o-border);
+	background: var(--o-bg);
+	color: var(--o-muted);
+	font-size: 11px;
+	font-weight: 650;
+	letter-spacing: 0.3px;
+	text-align: start;
+	white-space: nowrap;
+}
+
+.magneroseo-admin table.magneroseo-table td {
+	padding: 15px var(--o-space-4);
+	border-top: 1px solid var(--o-border);
+	vertical-align: middle;
+}
+
+.magneroseo-admin table.magneroseo-table tbody tr:first-child td {
+	border-top: 0;
+}
+
+.magneroseo-admin table.magneroseo-table.striped > tbody > :nth-child(odd) {
+	background: transparent;
+}
+
+.magneroseo-admin table.magneroseo-table tbody tr:hover td {
+	background: #fbfcfa;
+}
+
+.magneroseo-admin table.magneroseo-table tbody tr.is-selected td {
+	background: var(--o-soft);
+}
+
+.magneroseo-admin table.magneroseo-table td input[type="text"] {
+	min-width: 180px;
+}
+
+.magneroseo-admin table.magneroseo-table td:first-child {
+	min-width: 120px;
+	white-space: nowrap;
+}
+
+.magneroseo-admin table.magneroseo-table td:first-child code {
+	overflow-wrap: normal;
+}
+
+.magneroseo-admin table.magneroseo-table th.check-column,
+.magneroseo-admin table.magneroseo-table td.check-column {
+	width: 44px;
+	min-width: 44px;
+	padding-inline: var(--o-space-4) 0;
+	white-space: nowrap;
+}
+
+.magneroseo-admin table.magneroseo-table th.check-column input[type="checkbox"],
+.magneroseo-admin table.magneroseo-table td.check-column input[type="checkbox"] {
+	margin: 0;
+}
+
+/* A column that can be sorted: its heading holds a button, and the sentence of aria-sort says which way it runs now. */
+.magneroseo-admin table.magneroseo-table th[aria-sort] {
+	color: var(--o-ink);
+}
+
+.magneroseo-admin table.magneroseo-table th .magneroseo-sort {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.magneroseo-admin table.magneroseo-table th .magneroseo-sort:hover {
+	color: var(--o-primary-hover);
+}
+
+.magneroseo-admin table.magneroseo-table th .magneroseo-sort::after {
+	content: "";
+	width: 0;
+	height: 0;
+	border-inline: 4px solid transparent;
+	border-top: 5px solid var(--o-control-border);
+}
+
+.magneroseo-admin table.magneroseo-table th[aria-sort="ascending"] .magneroseo-sort::after {
+	border-top: 0;
+	border-bottom: 5px solid var(--o-primary);
+}
+
+.magneroseo-admin table.magneroseo-table th[aria-sort="descending"] .magneroseo-sort::after {
+	border-top-color: var(--o-primary);
+}
+
+.magneroseo-admin table.magneroseo-table td.magneroseo-table-empty {
+	padding: 0;
+	white-space: normal;
+}
+
+/* The bar above a list: search, filters, the number of results, and what to do with the rows that are picked. */
+.magneroseo-admin .magneroseo-toolbar {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--o-space-3);
+	margin: 0 0 var(--o-space-4);
+}
+
+.magneroseo-admin .magneroseo-toolbar-group {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--o-space-2);
+	margin: 0;
+}
+
+.magneroseo-admin .magneroseo-toolbar-end {
+	margin-inline-start: auto;
+}
+
+.magneroseo-admin .magneroseo-toolbar form {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--o-space-2);
+	margin: 0;
+}
+
+.magneroseo-admin .magneroseo-filters {
+	display: inline-flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 3px;
+	margin: 0;
+	padding: 3px;
+	border: 0;
+	border-radius: 6px;
+	background: var(--o-soft);
+}
+
+.magneroseo-admin .magneroseo-filters button,
+.magneroseo-admin .magneroseo-filters a {
+	min-height: 28px;
+	margin: 0;
+	padding: 6px 11px;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: var(--o-muted);
+	font-family: var(--o-font);
+	font-size: 10px;
+	font-weight: 500;
+	line-height: 1.3;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.magneroseo-admin .magneroseo-filters button:hover,
+.magneroseo-admin .magneroseo-filters a:hover {
+	color: var(--o-text);
+}
+
+.magneroseo-admin .magneroseo-filters button[aria-pressed="true"],
+.magneroseo-admin .magneroseo-filters a[aria-current="true"] {
+	background: var(--o-surface);
+	box-shadow: 0 1px 3px #0000000a;
+	color: var(--o-text);
+	font-weight: 650;
+}
+
+.magneroseo-admin .magneroseo-result-count {
+	margin: 0;
+	color: var(--o-muted);
+	font-size: 13px;
+}
+
+/* Overview keeps one calm route to module management instead of repeating the full module grid. */
+.magneroseo-admin .magneroseo-overview-module-link {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--o-space-4);
+	margin-bottom: var(--o-space-4);
+}
+
+.magneroseo-admin #magneroseo-modules-cards .magneroseo-module-card {
+	min-height: 148px;
+}
+
+.magneroseo-admin .magneroseo-overview-module-link h3 {
+	margin: 0 0 4px;
+	font-size: 15px;
+}
+
+.magneroseo-admin .magneroseo-overview-module-link p {
+	margin: 0;
+	color: var(--o-muted);
+	font-size: 13px;
+}
+
+@media (max-width: 600px) {
+	.magneroseo-admin .magneroseo-overview-module-link {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+}
+
+.magneroseo-admin .magneroseo-selectionbar {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--o-space-2) var(--o-space-3);
+	margin: 0 0 var(--o-space-3);
+	padding: var(--o-space-2) var(--o-space-3);
+	border: 1px solid #cfdcdc;
+	border-radius: var(--o-radius-small);
+	background: var(--o-soft);
+	color: var(--o-ink);
+	font-weight: 650;
+}
+
+.magneroseo-admin .magneroseo-selectionbar p {
+	margin: 0;
+}
+
+.magneroseo-admin .magneroseo-pages {
+	display: inline-flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--o-space-1);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.magneroseo-admin .magneroseo-pages a,
+.magneroseo-admin .magneroseo-pages span {
+	display: inline-grid;
+	place-items: center;
+	min-width: 32px;
+	height: 32px;
+	padding: 0 8px;
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius-small);
+	background: var(--o-surface);
+	color: var(--o-primary);
+	font-weight: 650;
+	text-decoration: none;
+}
+
+.magneroseo-admin .magneroseo-pages span[aria-current="page"] {
+	border-color: var(--o-primary);
+	background: var(--o-primary);
+	color: #fff;
+}
+
+/* Messages: WordPress notices keep their own colours (success, warning, error); the shape is rounded and the kind has an icon. */
+.magneroseo-admin .notice {
+	position: relative;
+	margin: 0 0 var(--o-space-4);
+	border-radius: var(--o-radius-small);
+}
+
+.magneroseo-admin .notice p {
+	margin: 0.6em 0;
+}
+
+.magneroseo-admin .notice-success,
+.magneroseo-admin .notice-warning,
+.magneroseo-admin .notice-error,
+.magneroseo-admin .notice-info {
+	padding-inline-start: 40px;
+}
+
+.magneroseo-admin .notice-success::before,
+.magneroseo-admin .notice-warning::before,
+.magneroseo-admin .notice-error::before,
+.magneroseo-admin .notice-info::before {
+	position: absolute;
+	top: 13px;
+	inset-inline-start: 14px;
+}
+
+.magneroseo-admin .notice-success::before {
+	background-color: var(--o-success);
+	-webkit-mask-image: url("hugeicons/checkmark-circle-02.svg");
+	mask-image: url("hugeicons/checkmark-circle-02.svg");
+}
+
+.magneroseo-admin .notice-warning::before {
+	background-color: var(--o-warning);
+	-webkit-mask-image: url("hugeicons/alert-02.svg");
+	mask-image: url("hugeicons/alert-02.svg");
+}
+
+.magneroseo-admin .notice-error::before {
+	background-color: var(--o-danger);
+	-webkit-mask-image: url("hugeicons/alert-circle.svg");
+	mask-image: url("hugeicons/alert-circle.svg");
+}
+
+.magneroseo-admin .notice-info::before {
+	background-color: var(--o-primary);
+	-webkit-mask-image: url("hugeicons/information-circle.svg");
+	mask-image: url("hugeicons/information-circle.svg");
+}
+
+/* The summary of what is wrong with a form: it links to the fields, and it takes focus when a form is refused. */
+.magneroseo-admin .magneroseo-errorsummary {
+	margin: 0 0 var(--o-space-4);
+	padding: var(--o-space-4) var(--o-space-5);
+	border: 1px solid #efc8c1;
+	border-radius: var(--o-radius-small);
+	background: var(--o-danger-soft);
+	color: var(--o-danger);
+}
+
+.magneroseo-admin .magneroseo-errorsummary h3 {
+	margin: 0 0 var(--o-space-2);
+	color: var(--o-danger);
+	font-size: 15px;
+}
+
+.magneroseo-admin .magneroseo-errorsummary ul {
+	margin: 0;
+	padding-inline-start: 20px;
+}
+
+.magneroseo-admin .magneroseo-errorsummary a {
+	color: var(--o-danger);
+	font-weight: 650;
+}
+
+/*
+ * States of a list or a panel: empty, failed, loading, not allowed, not connected, offline. Each has an icon tile, a title that
+ * says what it is, a sentence that says why, and the one action that helps (a link, because a retry is a visit of the same address).
+ */
+.magneroseo-admin .magneroseo-state {
+	display: grid;
+	justify-items: center;
+	gap: var(--o-space-2);
+	margin: 0 0 var(--o-space-4);
+	padding: var(--o-space-6) var(--o-space-5);
+	border: 1px dashed var(--o-border);
+	border-radius: 10px;
+	background: var(--o-bg);
+	color: var(--o-muted);
+	text-align: center;
+}
+
+.magneroseo-admin .magneroseo-state.is-inline {
+	justify-items: start;
+	padding: var(--o-space-4);
+	text-align: start;
+}
+
+.magneroseo-admin .magneroseo-state-icon {
+	display: inline-grid;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: var(--o-soft);
+	color: var(--o-primary);
+}
+
+.magneroseo-admin .magneroseo-state-icon::before {
+	width: var(--o-icon-size);
+	height: var(--o-icon-size);
+	-webkit-mask-image: url("hugeicons/search-list-01.svg");
+	mask-image: url("hugeicons/search-list-01.svg");
+}
+
+.magneroseo-admin .magneroseo-state.is-error {
+	border-color: #efc8c1;
+	background: var(--o-danger-soft);
+}
+
+.magneroseo-admin .magneroseo-state.is-error .magneroseo-state-icon {
+	background: #fbd9d3;
+	color: var(--o-danger);
+}
+
+.magneroseo-admin .magneroseo-state.is-error .magneroseo-state-icon::before {
+	-webkit-mask-image: url("hugeicons/alert-circle.svg");
+	mask-image: url("hugeicons/alert-circle.svg");
+}
+
+.magneroseo-admin .magneroseo-state.is-locked .magneroseo-state-icon::before {
+	-webkit-mask-image: url("hugeicons/user-lock-01.svg");
+	mask-image: url("hugeicons/user-lock-01.svg");
+}
+
+.magneroseo-admin .magneroseo-state.is-disconnected .magneroseo-state-icon::before {
+	-webkit-mask-image: url("hugeicons/plug-socket.svg");
+	mask-image: url("hugeicons/plug-socket.svg");
+}
+
+.magneroseo-admin .magneroseo-state.is-offline .magneroseo-state-icon::before {
+	-webkit-mask-image: url("hugeicons/unlink-01.svg");
+	mask-image: url("hugeicons/unlink-01.svg");
+}
+
+.magneroseo-admin .magneroseo-state.is-loading .magneroseo-state-icon::before {
+	-webkit-mask-image: url("hugeicons/hourglass.svg");
+	mask-image: url("hugeicons/hourglass.svg");
+}
+
+.magneroseo-admin .magneroseo-state-title {
+	margin: 0;
+	color: var(--o-ink);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.magneroseo-admin .magneroseo-state.is-error .magneroseo-state-title {
+	color: var(--o-danger);
+}
+
+.magneroseo-admin .magneroseo-state-text {
+	max-width: 60ch;
+	margin: 0;
+	font-size: 14px;
+}
+
+.magneroseo-admin .magneroseo-state-actions {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: var(--o-space-2) var(--o-space-3);
+	margin-top: var(--o-space-2);
+}
+
+.magneroseo-admin .magneroseo-state.is-inline .magneroseo-state-actions {
+	justify-content: flex-start;
+}
+
+/* A placeholder while a part of the page is read: grey blocks that do not move. */
+.magneroseo-admin .magneroseo-skeleton {
+	display: block;
+	height: 14px;
+	margin: 0 0 var(--o-space-2);
+	border-radius: 7px;
+	background: var(--o-border);
+}
+
+/* Numbers: a metric is a real value with its name; where there is none, the card says so instead of showing a figure. */
+.magneroseo-admin .magneroseo-metrics {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+	gap: var(--o-space-4);
+	margin: 0 0 30px;
+}
+
+/* A number is the original metric: 18 x 21 px of padding, a small muted name, a 28 px value and a small note. */
+.magneroseo-admin .magneroseo-metric {
+	display: grid;
+	align-content: start;
+	gap: 0;
+	min-width: 0;
+	margin: 0;
+	padding: 18px 21px;
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius);
+	background: var(--o-surface);
+	box-shadow: 0 2px 4px #0b1e4303;
+}
+
+.magneroseo-admin .magneroseo-metric-label {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 12px;
+	color: var(--o-muted);
+	font-size: 10px;
+	font-weight: 500;
+}
+
+.magneroseo-admin .magneroseo-metric-value {
+	margin: 0;
+	color: var(--o-ink);
+	font-size: 28px;
+	font-weight: 600;
+	letter-spacing: -1px;
+	line-height: 1.1;
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-admin .magneroseo-metric-note {
+	margin: 11px 0 0;
+	color: var(--o-muted);
+	font-size: 9px;
+}
+
+.magneroseo-admin .magneroseo-metric.is-success .magneroseo-metric-value {
+	color: var(--o-success);
+}
+
+.magneroseo-admin .magneroseo-metric.is-warning .magneroseo-metric-value,
+.magneroseo-admin .magneroseo-metric.is-warning .magneroseo-metric-label {
+	color: var(--o-warning);
+}
+
+.magneroseo-admin .magneroseo-metric.is-danger .magneroseo-metric-value,
+.magneroseo-admin .magneroseo-metric.is-danger .magneroseo-metric-label {
+	color: var(--o-danger);
+}
+
+.magneroseo-admin .magneroseo-metric.is-absent .magneroseo-metric-value {
+	color: var(--o-muted);
+	font-weight: 650;
+}
+
+.magneroseo-admin .magneroseo-metric.is-warning .magneroseo-metric-label::before {
+	-webkit-mask-image: url("hugeicons/alert-02.svg");
+	mask-image: url("hugeicons/alert-02.svg");
+}
+
+.magneroseo-admin .magneroseo-metric.is-danger .magneroseo-metric-label::before {
+	-webkit-mask-image: url("hugeicons/alert-circle.svg");
+	mask-image: url("hugeicons/alert-circle.svg");
+}
+
+.magneroseo-admin progress,
+.magneroseo-admin meter {
+	display: block;
+	width: 100%;
+	max-width: 420px;
+	height: 8px;
+	margin: var(--o-space-2) 0;
+	border: 0;
+	border-radius: 999px;
+	background: var(--o-border);
+	overflow: hidden;
+	appearance: none;
+	-webkit-appearance: none;
+}
+
+.magneroseo-admin progress::-webkit-progress-bar,
+.magneroseo-admin meter::-webkit-meter-bar {
+	border: 0;
+	border-radius: 999px;
+	background: var(--o-border);
+}
+
+.magneroseo-admin progress::-webkit-progress-value,
+.magneroseo-admin meter::-webkit-meter-optimum-value {
+	border-radius: 999px;
+	background: var(--o-primary);
+}
+
+.magneroseo-admin progress::-moz-progress-bar,
+.magneroseo-admin meter::-moz-meter-bar {
+	border-radius: 999px;
+	background: var(--o-primary);
+}
+
+.magneroseo-admin meter::-webkit-meter-suboptimum-value {
+	background: var(--o-warning);
+}
+
+.magneroseo-admin meter::-webkit-meter-even-less-good-value {
+	background: var(--o-danger);
+}
+
+/* Details: a group of controls that opens and closes (the chevron is drawn with borders, and it turns when the group is open). */
+.magneroseo-admin details.magneroseo-details {
+	margin: 0 0 var(--o-space-3);
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius-small);
+	background: var(--o-surface);
+}
+
+.magneroseo-admin details.magneroseo-details > summary,
+.magneroseo-admin .magneroseo-summary {
+	display: flex;
+	align-items: center;
+	gap: var(--o-space-2);
+	padding: var(--o-space-3) var(--o-space-4);
+	border-radius: var(--o-radius-small);
+	color: var(--o-ink);
+	font-weight: 650;
+	list-style: none;
+	cursor: pointer;
+}
+
+.magneroseo-admin details > summary::-webkit-details-marker {
+	display: none;
+}
+
+.magneroseo-admin details.magneroseo-details > summary::before {
+	content: "";
+	flex: none;
+	width: 7px;
+	height: 7px;
+	border: solid currentcolor;
+	border-width: 0 2px 2px 0;
+	transform: rotate(-45deg);
+}
+
+[dir="rtl"] .magneroseo-admin details.magneroseo-details > summary::before {
+	transform: rotate(135deg);
+}
+
+.magneroseo-admin details.magneroseo-details[open] > summary::before {
+	transform: rotate(45deg);
+}
+
+.magneroseo-admin details.magneroseo-details[open] > summary {
+	border-bottom: 1px solid var(--o-border);
+	border-radius: var(--o-radius-small) var(--o-radius-small) 0 0;
+}
+
+.magneroseo-admin details.magneroseo-details > :not(summary) {
+	margin-inline: var(--o-space-4);
+}
+
+.magneroseo-admin details.magneroseo-details > :last-child {
+	margin-bottom: var(--o-space-4);
+}
+
+.magneroseo-admin details.magneroseo-details > summary + * {
+	margin-top: var(--o-space-4);
+}
+
+/*
+ * Dialogs and drawers. Without the script (or before it has run) a dialog is a card on the page, in the flow, with all of its
+ * controls: nothing is hidden and nothing needs the script. The script adds magneroseo-ui to the wrapper and hides every dialog
+ * until a button opens it; then it is a layer above the page with a scrim, the keyboard stays inside it, Escape closes it and focus
+ * goes back to the button that opened it.
+ */
+.magneroseo-admin .magneroseo-dialog,
+.magneroseo-admin .magneroseo-drawer {
+	margin: 0 0 var(--o-space-4);
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius);
+	background: var(--o-surface);
+	box-shadow: var(--o-shadow);
+}
+
+/* A dialog or a drawer that stands directly in a grid of cards is a card on the page without the script: it takes the whole row instead of one column. */
+.magneroseo-admin .magneroseo-cards > .magneroseo-dialog,
+.magneroseo-admin .magneroseo-cards > .magneroseo-drawer {
+	grid-column: 1 / -1;
+}
+
+.magneroseo-admin .magneroseo-dialog-panel,
+.magneroseo-admin .magneroseo-drawer-panel {
+	min-width: 0;
+}
+
+/* The parts of a dialog and a drawer are those of the original modal: a head (25 x 26 px, a line under it), a body of 24 x 26 px and a foot of 17 x 26 px with a line over it. */
+.magneroseo-admin .magneroseo-dialog-head,
+.magneroseo-admin .magneroseo-drawer-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--o-space-3);
+	padding: 25px 26px 17px;
+	border-bottom: 1px solid var(--o-border);
+}
+
+.magneroseo-admin .magneroseo-dialog-head h3,
+.magneroseo-admin .magneroseo-drawer-head h3 {
+	margin: 0;
+	font-size: 20px;
+}
+
+.magneroseo-admin .magneroseo-dialog-body,
+.magneroseo-admin .magneroseo-drawer-body {
+	padding: 24px 26px;
+}
+
+.magneroseo-admin .magneroseo-dialog-foot,
+.magneroseo-admin .magneroseo-drawer-foot {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: 9px;
+	padding: 17px 26px;
+	border-top: 1px solid var(--o-border);
+}
+
+/*
+ * A detail of a list (the form of a rule or a log entry) is the body of such a modal and its buttons the actions of it: in the flow of the page (without the script) it has the
+ * same padding and the same line over its buttons; inside a dialog or a drawer the layer already has them, so the detail adds none.
+ */
+.magneroseo-admin .magneroseo-detail {
+	padding: 24px 26px;
+}
+
+.magneroseo-admin .magneroseo-detail-foot {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: 9px;
+	padding: 17px 26px;
+	border-top: 1px solid var(--o-border);
+}
+
+.magneroseo-admin .magneroseo-dialog-body .magneroseo-detail,
+.magneroseo-admin .magneroseo-drawer-body .magneroseo-detail {
+	padding: 0;
+}
+
+.magneroseo-admin .magneroseo-dialog-body .magneroseo-detail-foot,
+.magneroseo-admin .magneroseo-drawer-body .magneroseo-detail-foot {
+	margin: 24px -26px -24px;
+}
+
+/* The foot of a list, the original table footer: the count on one side and the pager on the other. */
+.magneroseo-admin .magneroseo-table-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: var(--o-space-3);
+	padding: 15px 20px;
+	color: var(--o-muted);
+	font-size: 11px;
+}
+
+.magneroseo-admin .magneroseo-table-footer .button {
+	min-height: 30px;
+	padding: 5px 10px;
+}
+
+.magneroseo-admin .magneroseo-dialog [data-magneroseo-close],
+.magneroseo-admin .magneroseo-drawer [data-magneroseo-close] {
+	display: none;
+}
+
+.magneroseo-admin.magneroseo-ui .magneroseo-dialog,
+.magneroseo-admin.magneroseo-ui .magneroseo-drawer {
+	position: fixed;
+	inset: 0;
+	z-index: var(--o-layer-dialog);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: var(--o-space-4);
+	border: 0;
+	border-radius: 0;
+	background: var(--o-scrim);
+	box-shadow: none;
+	backdrop-filter: blur(2px);
+	overflow: auto;
+}
+
+.magneroseo-admin.magneroseo-ui .magneroseo-dialog [data-magneroseo-close],
+.magneroseo-admin.magneroseo-ui .magneroseo-drawer [data-magneroseo-close] {
+	display: inline-grid;
+}
+
+.magneroseo-admin.magneroseo-ui .magneroseo-dialog-panel,
+.magneroseo-admin.magneroseo-ui .magneroseo-drawer-panel {
+	width: min(var(--o-dialog-width), 100%);
+	max-height: calc(100vh - 32px);
+	overflow: auto;
+	border-radius: var(--o-radius);
+	background: var(--o-surface);
+	box-shadow: var(--o-shadow-strong);
+}
+
+.magneroseo-admin.magneroseo-ui .magneroseo-drawer {
+	justify-content: flex-end;
+	padding: 0;
+}
+
+.magneroseo-admin.magneroseo-ui .magneroseo-drawer-panel {
+	width: min(var(--o-drawer-width), 100%);
+	height: 100%;
+	max-height: none;
+	border-radius: var(--o-radius) 0 0 var(--o-radius);
+}
+
+[dir="rtl"] .magneroseo-admin.magneroseo-ui .magneroseo-drawer-panel {
+	border-radius: 0 var(--o-radius) var(--o-radius) 0;
+}
+
+/* A layer keeps its own scrolling: the page behind it does not follow when the end of the layer is reached. */
+.magneroseo-admin.magneroseo-ui .magneroseo-dialog,
+.magneroseo-admin.magneroseo-ui .magneroseo-drawer,
+.magneroseo-admin.magneroseo-ui .magneroseo-dialog-panel,
+.magneroseo-admin.magneroseo-ui .magneroseo-drawer-panel {
+	overscroll-behavior: contain;
+}
+
+/* Toasts: a short message that confirms what just happened; it goes away by itself and can be closed. */
+/* Above the bar that sticks to the bottom of a settings screen: at the very bottom the toasts covered its Save button, and at the top the help button of the screen head. */
+.magneroseo-admin .magneroseo-toasts {
+	position: fixed;
+	inset-block-end: calc(var(--o-space-5) + 72px);
+	inset-inline-end: var(--o-space-5);
+	z-index: var(--o-layer-toast);
+	display: grid;
+	gap: var(--o-space-2);
+	width: min(380px, calc(100vw - 32px));
+	margin: 0;
+	padding: 0;
+	pointer-events: none;
+}
+
+.magneroseo-admin .magneroseo-toast {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--o-space-3);
+	margin: 0;
+	padding: var(--o-space-3) var(--o-space-4);
+	border-radius: var(--o-radius-small);
+	background: var(--o-ink);
+	box-shadow: var(--o-shadow-strong);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 650;
+	pointer-events: auto;
+}
+
+.magneroseo-admin .magneroseo-toast::before {
+	margin-top: 2px;
+	-webkit-mask-image: url("hugeicons/information-circle.svg");
+	mask-image: url("hugeicons/information-circle.svg");
+}
+
+.magneroseo-admin .magneroseo-toast.is-success {
+	background: var(--o-success);
+}
+
+.magneroseo-admin .magneroseo-toast.is-success::before {
+	-webkit-mask-image: url("hugeicons/checkmark-circle-02.svg");
+	mask-image: url("hugeicons/checkmark-circle-02.svg");
+}
+
+.magneroseo-admin .magneroseo-toast.is-warning {
+	background: var(--o-warning);
+}
+
+.magneroseo-admin .magneroseo-toast.is-warning::before {
+	-webkit-mask-image: url("hugeicons/alert-02.svg");
+	mask-image: url("hugeicons/alert-02.svg");
+}
+
+.magneroseo-admin .magneroseo-toast.is-error {
+	background: var(--o-danger);
+}
+
+.magneroseo-admin .magneroseo-toast.is-error::before {
+	-webkit-mask-image: url("hugeicons/alert-circle.svg");
+	mask-image: url("hugeicons/alert-circle.svg");
+}
+
+.magneroseo-admin .magneroseo-toast-text {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-admin .magneroseo-toast .magneroseo-icon-button {
+	width: 24px;
+	min-width: 24px;
+	height: 24px;
+	border-color: transparent;
+	background: none;
+	color: #fff;
+	font-size: 16px;
+}
+
+.magneroseo-admin .magneroseo-toast .magneroseo-icon-button:hover {
+	border-color: #fff;
+	background: none;
+}
+
+.magneroseo-admin .magneroseo-toast a,
+.magneroseo-admin .magneroseo-toast a:hover {
+	color: #fff;
+}
+
+/* An information bubble next to a heading: a small question mark that shows a sentence on hover or focus (CSS only; the script adds Escape). A transparent bridge lets the pointer move onto the bubble. */
+.magneroseo-admin .magneroseo-tip {
+	position: relative;
+	display: inline-block;
+	margin-inline-start: 6px;
+	vertical-align: middle;
+	line-height: 1;
+}
+
+.magneroseo-admin .magneroseo-tip-button {
+	display: inline-grid;
+	place-items: center;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--o-control-border);
+	border-radius: 50%;
+	background: var(--o-surface);
+	color: var(--o-primary);
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 750;
+	line-height: 1;
+	cursor: help;
+}
+
+.magneroseo-admin .magneroseo-tip:hover .magneroseo-tip-button,
+.magneroseo-admin .magneroseo-tip-button:focus-visible {
+	border-color: var(--o-primary);
+	background: var(--o-primary);
+	color: #fff;
+}
+
+.magneroseo-admin .magneroseo-tip-button:focus-visible {
+	outline: 2px solid var(--o-primary);
+	outline-offset: 2px;
+}
+
+.magneroseo-admin .magneroseo-tip-bubble {
+	position: absolute;
+	inset-block-start: calc(100% + 8px);
+	inset-inline-start: -8px;
+	z-index: 20;
+	display: none;
+	width: max-content;
+	max-width: min(440px, 80vw);
+	margin: 0;
+	padding: var(--o-space-3) var(--o-space-4);
+	border-radius: var(--o-radius-small);
+	background: var(--o-ink);
+	box-shadow: var(--o-shadow-strong);
+	color: #fff;
+	font-size: 13px;
+	font-weight: 500;
+	font-style: normal;
+	line-height: 1.5;
+	letter-spacing: normal;
+	text-align: start;
+	text-transform: none;
+	white-space: normal;
+}
+
+.magneroseo-admin .magneroseo-tip-bubble::before {
+	content: "";
+	position: absolute;
+	inset-block-start: -8px;
+	inset-inline: 0;
+	height: 8px;
+}
+
+.magneroseo-admin .magneroseo-tip:hover .magneroseo-tip-bubble,
+.magneroseo-admin .magneroseo-tip:focus-within .magneroseo-tip-bubble {
+	display: block;
+}
+
+.magneroseo-admin .magneroseo-tip.is-dismissed .magneroseo-tip-bubble {
+	display: none;
+}
+
+/* The word next to a switch says its state: "On" while it is ticked, "Off" while it is not (the hidden word is not read either). */
+.magneroseo-admin .magneroseo-toggle-label input:checked ~ .magneroseo-switch-off,
+.magneroseo-admin .magneroseo-toggle-label input:not(:checked) ~ .magneroseo-switch-on {
+	display: none;
+}
+
+.magneroseo-admin .magneroseo-tip.is-end .magneroseo-tip-bubble {
+	inset-inline-start: auto;
+	inset-inline-end: -8px;
+}
+
+.magneroseo-admin .magneroseo-tip.is-up .magneroseo-tip-bubble {
+	inset-block-start: auto;
+	inset-block-end: calc(100% + 8px);
+}
+
+.magneroseo-admin .magneroseo-tip.is-up .magneroseo-tip-bubble::before {
+	inset-block-start: auto;
+	inset-block-end: -8px;
+}
+
+.magneroseo-admin .magneroseo-context-head {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--o-space-2);
+}
+
+.magneroseo-admin .magneroseo-context-head .magneroseo-tip {
+	margin-inline-start: 0;
+}
+
+/* The earlier revisions of the virtual robots.txt rules: a heading with the current revision as a badge, then one compact row per revision with its Restore on the right. */
+.magneroseo-admin .magneroseo-revisions {
+	margin-block-start: var(--o-space-5);
+}
+
+.magneroseo-admin .magneroseo-revisions > h4 {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--o-space-2);
+	margin: 0 0 var(--o-space-3);
+}
+
+.magneroseo-admin .magneroseo-revisions > h4 .magneroseo-tip {
+	margin-inline-start: 0;
+}
+
+.magneroseo-admin .magneroseo-revisions-table td {
+	vertical-align: middle;
+}
+
+.magneroseo-admin .magneroseo-revisions-table .magneroseo-revisions-action {
+	width: 1%;
+	text-align: end;
+	white-space: nowrap;
+}
+
+.magneroseo-admin .magneroseo-revisions + .description {
+	margin-block-start: var(--o-space-4);
+}
+
+/* Code: a block that holds the text as it is (JSON-LD, robots.txt, a diff), with a visible scroll area. */
+.magneroseo-admin pre.magneroseo-code {
+	max-height: 420px;
+	margin: 0;
+	padding: var(--o-space-4);
+	border-radius: var(--o-radius-small);
+	background: var(--o-overlay);
+	color: #e6edf5;
+	font-family: var(--o-font-mono);
+	font-size: 12.5px;
+	line-height: 1.6;
+	overflow: auto;
+	tab-size: 2;
+	white-space: pre;
+}
+
+.magneroseo-admin pre.magneroseo-code:focus-visible {
+	outline-offset: -3px;
+	outline-color: var(--o-peach);
+}
+
+.magneroseo-admin pre.magneroseo-code code {
+	padding: 0;
+	background: none;
+	color: inherit;
+	font-size: inherit;
+	overflow-wrap: normal;
+}
+
+/* The classic editor and the term screens: the same controls inside a WordPress box, without the width and margin of a page. */
+.magneroseo-admin.magneroseo-embedded {
+	max-width: none;
+	margin: 0;
+}
+
+.magneroseo-admin.magneroseo-embedded .magneroseo-card {
+	box-shadow: none;
+}
+
+@media (forced-colors: active) {
+	.magneroseo-admin input[type="checkbox"],
+	.magneroseo-admin input[type="radio"] {
+		appearance: auto;
+		-webkit-appearance: auto;
+		width: 18px;
+		min-width: 18px;
+		height: 18px;
+		border-radius: 0;
+		background: Canvas;
+	}
+
+	.magneroseo-admin input[type="radio"] {
+		border-radius: 50%;
+	}
+
+	.magneroseo-admin input[type="checkbox"]::after {
+		content: none !important;
+	}
+
+	.magneroseo-admin .magneroseo-badge,
+	.magneroseo-admin .magneroseo-chip,
+	.magneroseo-admin .magneroseo-token,
+	.magneroseo-admin .magneroseo-state,
+	.magneroseo-admin .magneroseo-metric,
+	.magneroseo-admin .magneroseo-selectionbar {
+		border-color: CanvasText;
+	}
+
+	.magneroseo-admin .magneroseo-filters button[aria-pressed="true"],
+	.magneroseo-admin .magneroseo-icon-button[aria-pressed="true"] {
+		forced-color-adjust: none;
+		background: Highlight;
+		color: HighlightText;
+	}
+
+	.magneroseo-admin .magneroseo-badge::before,
+	.magneroseo-admin .magneroseo-note::before,
+	.magneroseo-admin .magneroseo-planned-state::before,
+	.magneroseo-admin .magneroseo-save-status::before,
+	.magneroseo-admin .magneroseo-link::after,
+	.magneroseo-admin .magneroseo-discard::before,
+	.magneroseo-admin .notice-success::before,
+	.magneroseo-admin .notice-warning::before,
+	.magneroseo-admin .notice-error::before,
+	.magneroseo-admin .notice-info::before,
+	.magneroseo-admin .magneroseo-screen-head h2::before,
+	.magneroseo-admin .magneroseo-nav-icon::before,
+	.magneroseo-admin .magneroseo-help-icon::before,
+	.magneroseo-admin .magneroseo-module-icon::before,
+	.magneroseo-admin .magneroseo-module-state::before,
+	.magneroseo-admin .magneroseo-mark::before,
+	.magneroseo-admin .magneroseo-state-icon::before,
+	.magneroseo-admin .magneroseo-field-error::before,
+	.magneroseo-admin .magneroseo-search::before,
+	.magneroseo-admin .button.is-busy::before,
+	.magneroseo-admin .magneroseo-toast::before,
+	.magneroseo-admin .magneroseo-metric.is-warning .magneroseo-metric-label::before,
+	.magneroseo-admin .magneroseo-metric.is-danger .magneroseo-metric-label::before {
+		background-color: CanvasText !important;
+	}
+
+	.magneroseo-admin .magneroseo-dialog-panel,
+	.magneroseo-admin .magneroseo-drawer-panel,
+	.magneroseo-admin .magneroseo-toast {
+		border: 1px solid CanvasText;
+	}
+
+	.magneroseo-admin progress,
+	.magneroseo-admin meter {
+		forced-color-adjust: none;
+		border: 1px solid CanvasText;
+		background: Canvas;
+	}
+
+	.magneroseo-admin progress::-webkit-progress-value,
+	.magneroseo-admin meter::-webkit-meter-optimum-value {
+		background: Highlight;
+	}
+
+	.magneroseo-admin progress::-moz-progress-bar,
+	.magneroseo-admin meter::-moz-meter-bar {
+		background: Highlight;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.magneroseo-admin *,
+	.magneroseo-admin *::before,
+	.magneroseo-admin *::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+/* The report source card of the Connections screen: each choice on its own line, the button under all of them. */
+.magneroseo-admin .magneroseo-source-form {
+	display: grid;
+	gap: var(--o-space-3);
+}
+
+.magneroseo-admin .magneroseo-source-choices {
+	display: grid;
+	gap: var(--o-space-2);
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.magneroseo-admin .magneroseo-source-choice {
+	margin: 0;
+}
+
+.magneroseo-admin .magneroseo-source-form .magneroseo-actions {
+	margin: 0;
+}
+
+/*
+ * The Google card (Connections screen and the Google step of the setup guide): one block with one decision per state. The account row is the person's Google account (an initial, the masked address and, when
+ * the connection is half made, "Not you?"); the properties are two full-width selects; the extra ways to connect are one small link that opens its group; "Disconnect" opens its own confirmation.
+ */
+.magneroseo-admin .magneroseo-google-account {
+	display: flex;
+	align-items: center;
+	gap: var(--o-space-3);
+	margin: 0 0 var(--o-space-4);
+	padding: var(--o-space-3);
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius-small);
+	background: var(--o-soft);
+}
+
+.magneroseo-admin .magneroseo-google-avatar {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	border: 1px solid var(--o-border);
+	border-radius: 50%;
+	background: var(--o-surface);
+	color: var(--o-primary);
+	font-weight: 700;
+	text-transform: uppercase;
+}
+
+.magneroseo-admin .magneroseo-google-who {
+	display: grid;
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-admin .magneroseo-google-sub {
+	color: var(--o-muted);
+	font-size: 12px;
+}
+
+.magneroseo-admin .magneroseo-google-account {
+	flex-wrap: wrap;
+}
+
+/* "Not you? Use another account" is its own line under the account, so that the address never has to wrap. */
+.magneroseo-admin .magneroseo-google-account > .magneroseo-link-button {
+	flex: 1 0 100%;
+	padding-inline-start: 48px;
+	font-size: 13px;
+	text-align: start;
+}
+
+.magneroseo-admin .magneroseo-google-fields select {
+	width: 100%;
+	max-width: none;
+}
+
+.magneroseo-admin .magneroseo-google-fields .magneroseo-field .description {
+	margin: 0;
+}
+
+.magneroseo-admin .magneroseo-google-link .magneroseo-actions {
+	margin-top: var(--o-space-3);
+}
+
+.magneroseo-admin .magneroseo-google-link .magneroseo-consent {
+	margin: 0;
+}
+
+.magneroseo-admin .magneroseo-google-link .magneroseo-facts {
+	margin: 0 0 var(--o-space-3);
+}
+
+.magneroseo-admin .magneroseo-google-link .magneroseo-facts > div {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: var(--o-space-3);
+}
+
+.magneroseo-admin .magneroseo-google-link .magneroseo-facts dd {
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-admin .magneroseo-aux-form[hidden] {
+	display: none;
+}
+
+.magneroseo-admin .magneroseo-google-refresh {
+	margin: var(--o-space-3) 0 0;
+	font-size: 13px;
+}
+
+.magneroseo-admin .magneroseo-google-refresh .magneroseo-link-button {
+	font-weight: 600;
+}
+
+.magneroseo-admin .magneroseo-google-disconnect {
+	display: inline-block;
+}
+
+.magneroseo-admin .magneroseo-google-disconnect[open] {
+	flex-basis: 100%;
+}
+
+.magneroseo-admin .magneroseo-google-disconnect > summary {
+	display: inline-flex;
+	list-style: none;
+}
+
+.magneroseo-admin .magneroseo-google-confirm {
+	display: grid;
+	gap: var(--o-space-2);
+	margin-top: var(--o-space-3);
+	padding: var(--o-space-3);
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius-small);
+}
+
+.magneroseo-admin .magneroseo-google-confirm p {
+	margin: 0;
+}
+
+.magneroseo-admin details.magneroseo-google-more {
+	margin: var(--o-space-4) 0 0;
+}
+
+.magneroseo-admin details.magneroseo-google-more > summary {
+	display: inline-block;
+	color: var(--o-primary);
+	font-size: 13px;
+	font-weight: 650;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	list-style: none;
+	cursor: pointer;
+}
+
+.magneroseo-admin details.magneroseo-google-more[open] > summary {
+	margin-bottom: var(--o-space-3);
+}
+
+.magneroseo-admin .magneroseo-manual-list > div {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--o-space-1) var(--o-space-3);
+	padding: var(--o-space-2) 0;
+}
+
+.magneroseo-admin .magneroseo-manual-list dt {
+	flex: 1 1 150px;
+	font-size: 13px;
+}
+
+.magneroseo-admin .magneroseo-manual-list dd {
+	display: flex;
+	flex: 0 1 auto;
+	align-items: center;
+	gap: var(--o-space-3);
+	max-width: 100%;
+	color: var(--o-muted);
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-admin .magneroseo-manual-google {
+	margin: var(--o-space-3) 0 0;
+}

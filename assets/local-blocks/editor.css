@@ -1,0 +1,63 @@
+/*
+ * Magnero SEO: the editor of the local business blocks.
+ *
+ * Every rule below is scoped to the preview of a block (it starts with .magneroseo-local-block-preview) or to the parts choice of the info block (.magneroseo-local-block-parts), so
+ * nothing else of the editor is restyled. The page itself is not
+ * styled by this file or by the plugin (the blocks print plain elements with the classes magneroseo-local-*, which the theme styles). The preview is drawn as text only:
+ * no image, no map, no font file and no request of any kind.
+ */
+.magneroseo-local-block-preview {
+	padding: 12px 14px;
+	border: 1px dashed #c3c4c7;
+	border-radius: 4px;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.magneroseo-local-block-preview .components-notice {
+	margin: 0 0 10px;
+}
+
+.magneroseo-local-block-preview p {
+	margin: 0 0 6px;
+}
+
+.magneroseo-local-block-preview address {
+	margin: 0 0 6px;
+	font-style: normal;
+}
+
+.magneroseo-local-block-preview dl {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 2px 14px;
+	margin: 0 0 8px;
+}
+
+.magneroseo-local-block-preview dt {
+	font-weight: 600;
+}
+
+.magneroseo-local-block-preview dd {
+	margin: 0;
+}
+
+.magneroseo-local-block-preview ul.magneroseo-local-list {
+	margin: 0;
+	padding-left: 18px;
+}
+
+.magneroseo-local-block-preview .magneroseo-local-block-note {
+	color: #50575e;
+}
+
+.magneroseo-local-block-parts {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.magneroseo-local-block-parts legend {
+	margin-bottom: 8px;
+	font-weight: 600;
+}

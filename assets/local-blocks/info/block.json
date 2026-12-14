@@ -1,0 +1,29 @@
+{
+	"apiVersion": 3,
+	"name": "magnero-seo/local-info",
+	"title": "Local business info",
+	"category": "widgets",
+	"icon": "location",
+	"description": "Shows the name, address, telephone, opening hours and map link of one of your business locations. Nothing is copied into the post: it is read from your Magnero SEO locations every time the page is made.",
+	"keywords": [ "location", "address", "hours", "business", "map" ],
+	"textdomain": "magnero-seo",
+	"attributes": {
+		"locationId": {
+			"type": "integer",
+			"default": 0,
+			"minimum": 0
+		},
+		"show": {
+			"type": "array",
+			"items": {
+				"type": "string",
+				"enum": [ "name", "address", "phone", "url", "hours", "payments", "map" ]
+			},
+			"default": [ "name", "address", "phone", "hours", "map" ]
+		}
+	},
+	"supports": {
+		"html": false,
+		"multiple": true
+	}
+}

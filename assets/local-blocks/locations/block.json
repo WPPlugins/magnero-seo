@@ -1,0 +1,15 @@
+{
+	"apiVersion": 3,
+	"name": "magnero-seo/local-locations",
+	"title": "Local business locations",
+	"category": "widgets",
+	"icon": "location-alt",
+	"description": "Lists all of your business locations with their address, telephone and a link to their page. Nothing is copied into the post: it is read from your Magnero SEO locations every time the page is made.",
+	"keywords": [ "locations", "branches", "stores", "business" ],
+	"textdomain": "magnero-seo",
+	"attributes": {},
+	"supports": {
+		"html": false,
+		"multiple": true
+	}
+}

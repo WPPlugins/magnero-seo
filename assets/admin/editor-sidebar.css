@@ -1,0 +1,2005 @@
+/*
+ * Magnero SEO: the sidebar of the block editor.
+ *
+ * Every rule below is scoped to the panel: it starts with .magneroseo-editor (the wrapper the script prints inside the sidebar and inside the content of its one dialog) or with .magneroseo-tb
+ * (the SEO icon the toolbar shows), so nothing else of the editor or of the admin is restyled; the frame WordPress draws around the dialog keeps WordPress's own look. The palette and the font are
+ * those of the Magnero SEO admin screens (assets/admin/tokens.css): the variables are declared on the wrapper, not on the page.
+ *
+ * Font: the local Manrope (SIL Open Font License 1.1, see fonts/OFL-Manrope.txt) from the folder next to this file; nothing is requested from another address. Icons: Hugeicons Free, drawn by the
+ * script from inlined path data (MIT License, see hugeicons/LICENSE.txt).
+ */
+@font-face {
+	font-family: "Magnero Manrope";
+	font-style: normal;
+	font-weight: 200 800;
+	font-display: swap;
+	src: url("fonts/manrope-latin-ext.woff2") format("woff2");
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+	font-family: "Magnero Manrope";
+	font-style: normal;
+	font-weight: 200 800;
+	font-display: swap;
+	src: url("fonts/manrope-latin.woff2") format("woff2");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.magneroseo-editor {
+	--me-bg: #f5f6f9;
+	--me-surface: #fff;
+	--me-text: #3a3e48;
+	--me-muted: #6a6e78;
+	--me-border: #dce1e7;
+	--me-control: #7c8b9a;
+	--me-primary: #42686e;
+	--me-primary-hover: #34565c;
+	--me-ink: #0b1e43;
+	--me-accent: #f98461;
+	--me-soft: #eef3f3;
+	--me-danger: #b13e37;
+	--me-danger-soft: #fff0ed;
+	--me-warn: #86590c;
+	--me-warn-soft: #fff5df;
+	--me-good: #176a49;
+	--me-good-soft: #eaf5ed;
+	--me-focus: #42686e;
+	--me-radius: 7px;
+	--me-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 0 16px 16px;
+	color: var(--me-text);
+	font-family: "Magnero Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: 13px;
+	line-height: 1.5;
+	text-align: left;
+	container-type: inline-size;
+	container-name: magneroseo-editor;
+}
+
+.magneroseo-editor *,
+.magneroseo-editor *::before,
+.magneroseo-editor *::after {
+	box-sizing: border-box;
+}
+
+.magneroseo-editor p {
+	margin: 0;
+}
+
+.magneroseo-editor h3,
+.magneroseo-editor h4 {
+	margin: 0;
+	padding: 0;
+	color: var(--me-ink);
+	font-family: inherit;
+}
+
+.magneroseo-editor button,
+.magneroseo-editor input,
+.magneroseo-editor select,
+.magneroseo-editor textarea {
+	font-family: inherit;
+}
+
+.magneroseo-editor :is(button, input, select, textarea, summary, [tabindex]):focus-visible {
+	outline: 3px solid var(--me-focus);
+	outline-offset: 1px;
+	box-shadow: none;
+}
+
+.magneroseo-editor .me-icon {
+	flex: none;
+	vertical-align: -0.28em;
+}
+
+/* ---------- Toolbar icon: the SEO icon and the real score (or a dash) ---------- */
+.magneroseo-tb {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	font-family: "Magnero Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* The toolbar button that holds the pill is as wide as the pill (WordPress draws an icon button 36 px square). */
+.components-button.has-icon:has(> .magneroseo-tb) {
+	width: auto;
+	min-width: 36px;
+	padding: 0 4px;
+}
+
+.components-button.has-icon.is-pressed:has(> .magneroseo-tb),
+.components-button.has-icon.is-pressed:has(> .magneroseo-tb):hover {
+	background: transparent;
+	color: inherit;
+}
+
+/* The pill: the icon of the plugin and the score out of 100 on the colour of the band (a warning by default). */
+.magneroseo-tb-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	height: 26px;
+	padding: 0 9px 0 7px;
+	border: 1px solid transparent;
+	border-radius: 6px;
+	background: #e8962f;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 750;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.magneroseo-tb[data-band="good"] .magneroseo-tb-pill {
+	background: #2e8f5e;
+}
+
+.magneroseo-tb[data-band="problem"] .magneroseo-tb-pill {
+	background: #e0594f;
+}
+
+.magneroseo-tb[data-band="none"] .magneroseo-tb-pill {
+	border-color: #d4d8de;
+	background: #f3f4f6;
+	color: #4b505a;
+}
+
+/* The readability pill: its own band (the band of the SEO pill is on the wrapper, so the colours are set again here), with the word "Readability" before the score. */
+.magneroseo-tb .magneroseo-tb-pill.is-read {
+	background: #e8962f;
+}
+
+.magneroseo-tb .magneroseo-tb-pill.is-read[data-band="good"] {
+	background: #2e8f5e;
+}
+
+.magneroseo-tb .magneroseo-tb-pill.is-read[data-band="problem"] {
+	background: #e0594f;
+}
+
+.magneroseo-tb .magneroseo-tb-pill.is-read[data-band="none"] {
+	border-color: #d4d8de;
+	background: #f3f4f6;
+	color: #4b505a;
+}
+
+.magneroseo-tb-label {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.01em;
+}
+
+.components-button.is-pressed > .magneroseo-tb .magneroseo-tb-pill.is-read {
+	box-shadow: none;
+}
+
+.magneroseo-tb-pill .me-icon {
+	flex: none;
+	stroke-width: 2;
+}
+
+.magneroseo-tb-badge {
+	font-variant-numeric: tabular-nums;
+}
+
+.magneroseo-tb-max {
+	font-weight: 600;
+	opacity: 0.85;
+}
+
+/* The open sidebar: WordPress presses the button; the pill shows it with a ring of the plugin's colour instead of a black square. */
+.components-button.is-pressed > .magneroseo-tb .magneroseo-tb-pill {
+	box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1d2327;
+}
+
+.magneroseo-tb[data-dirty="true"]::after {
+	content: "";
+	position: absolute;
+	top: -3px;
+	right: -3px;
+	width: 8px;
+	height: 8px;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: #f98461;
+	box-sizing: content-box;
+}
+
+/* ---------- Tabs ---------- */
+.magneroseo-editor .me-tabs {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	margin: 0 -16px;
+	padding: 0 8px;
+	border-bottom: 1px solid var(--me-border);
+	background: var(--me-surface);
+}
+
+.magneroseo-editor .me-tab {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 3px;
+	min-width: 0;
+	padding: 9px 2px 10px;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: var(--me-muted);
+	font-size: 12px;
+	font-weight: 650;
+	cursor: pointer;
+}
+
+.magneroseo-editor .me-tab:hover {
+	color: var(--me-ink);
+}
+
+.magneroseo-editor .me-tab[aria-selected="true"] {
+	color: var(--me-primary);
+}
+
+.magneroseo-editor .me-tab[aria-selected="true"]::after {
+	content: "";
+	position: absolute;
+	right: 6px;
+	bottom: -1px;
+	left: 6px;
+	height: 3px;
+	border-radius: 3px 3px 0 0;
+	background: var(--me-primary);
+}
+
+.magneroseo-editor .me-tab-dot {
+	position: absolute;
+	top: 6px;
+	right: 14px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--me-accent);
+}
+
+.magneroseo-editor .me-tab:focus-visible {
+	outline-offset: -3px;
+}
+
+/* ---------- Panel, sections, fields ---------- */
+.magneroseo-editor .me-lock {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.magneroseo-editor .me-lock[disabled] {
+	opacity: 0.7;
+}
+
+.magneroseo-editor .me-panel {
+	padding-top: 16px;
+}
+
+.magneroseo-editor .me-sec {
+	display: grid;
+	gap: 12px;
+	min-width: 0;
+	margin-bottom: 20px;
+	padding-bottom: 20px;
+	border-bottom: 1px solid var(--me-border);
+}
+
+.magneroseo-editor .me-panel > .me-sec:last-child {
+	margin-bottom: 0;
+	padding-bottom: 8px;
+	border-bottom: 0;
+}
+
+.magneroseo-editor .me-sec.is-compact {
+	margin-bottom: 14px;
+	padding-bottom: 14px;
+}
+
+.magneroseo-editor .me-sec.is-plain > .me-sec-head {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+
+.magneroseo-editor .me-sec-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-width: 0;
+}
+
+.magneroseo-editor .me-h3 {
+	font-size: 13px;
+	font-weight: 750;
+	letter-spacing: 0.1px;
+}
+
+.magneroseo-editor .me-h4 {
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.magneroseo-editor .me-field {
+	display: grid;
+	gap: 6px;
+	min-width: 0;
+}
+
+.magneroseo-editor .me-grow {
+	flex: 1;
+}
+
+.magneroseo-editor .me-label,
+.magneroseo-editor .me-fieldset legend {
+	color: var(--me-ink);
+	font-size: 13px;
+	font-weight: 650;
+}
+
+.magneroseo-editor .me-input,
+.magneroseo-editor .me-select,
+.magneroseo-editor .me-textarea {
+	display: block;
+	width: 100%;
+	max-width: none;
+	min-height: 36px;
+	margin: 0;
+	padding: 6px 9px;
+	border: 1px solid var(--me-control);
+	border-radius: var(--me-radius);
+	background: var(--me-surface);
+	box-shadow: none;
+	color: var(--me-text);
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.magneroseo-editor .me-textarea {
+	min-height: 76px;
+	resize: vertical;
+}
+
+.magneroseo-editor .me-input[aria-invalid="true"],
+.magneroseo-editor .me-textarea[aria-invalid="true"] {
+	border-color: var(--me-danger);
+	background: #fffafa;
+}
+
+.magneroseo-editor .me-help {
+	margin: 0;
+	color: var(--me-muted);
+	font-size: 12px;
+}
+
+.magneroseo-editor .me-error {
+	margin: 0;
+	color: var(--me-danger);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.magneroseo-editor .me-req {
+	color: var(--me-danger);
+	font-weight: 750;
+}
+
+.magneroseo-editor .me-check {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.magneroseo-editor .me-check input {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin: 2px 0 0;
+	accent-color: var(--me-primary);
+}
+
+.magneroseo-editor .me-fieldset {
+	display: grid;
+	gap: 8px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.magneroseo-editor .me-fieldset legend {
+	padding: 0;
+	margin-bottom: 4px;
+}
+
+.magneroseo-editor .me-legend-hint {
+	color: var(--me-muted);
+	font-weight: 500;
+}
+
+.magneroseo-editor .me-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.magneroseo-editor .me-grid-2 {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.magneroseo-editor .me-list {
+	display: grid;
+	gap: 6px;
+	margin: 4px 0 0;
+	padding-left: 18px;
+	color: var(--me-muted);
+	font-size: 12px;
+}
+
+.magneroseo-editor .me-code {
+	display: inline-block;
+	padding: 2px 6px;
+	border: 1px solid var(--me-border);
+	border-radius: 5px;
+	background: var(--me-soft);
+	color: var(--me-ink);
+	font: 12px/1.5 var(--me-mono);
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-editor .me-pre {
+	max-height: 220px;
+	margin: 8px 0 0;
+	padding: 10px 12px;
+	overflow: auto;
+	border: 1px solid var(--me-border);
+	border-radius: var(--me-radius);
+	background: var(--me-bg);
+	color: var(--me-ink);
+	font: 11.5px/1.55 var(--me-mono);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* ---------- Buttons, badges, notices, cards ---------- */
+.magneroseo-editor .me-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 36px;
+	margin: 0;
+	padding: 6px 12px;
+	border: 1px solid var(--me-border);
+	border-radius: var(--me-radius);
+	background: var(--me-surface);
+	color: var(--me-text);
+	font-size: 13px;
+	font-weight: 650;
+	line-height: 1.3;
+	cursor: pointer;
+	transition: background 0.15s, border-color 0.15s;
+}
+
+.magneroseo-editor .me-btn:hover:not(:disabled) {
+	border-color: #b7c6d5;
+	background: var(--me-soft);
+}
+
+.magneroseo-editor .me-btn:disabled {
+	cursor: not-allowed;
+	opacity: 0.55;
+}
+
+.magneroseo-editor .me-btn.is-primary {
+	border-color: var(--me-primary);
+	background: var(--me-primary);
+	color: #fff;
+}
+
+.magneroseo-editor .me-btn.is-primary:hover:not(:disabled) {
+	background: var(--me-primary-hover);
+}
+
+.magneroseo-editor .me-btn.is-quiet {
+	border-color: transparent;
+	background: transparent;
+	color: var(--me-primary);
+}
+
+.magneroseo-editor .me-btn.is-quiet:hover:not(:disabled) {
+	background: var(--me-soft);
+}
+
+.magneroseo-editor .me-btn.is-danger {
+	border-color: #e5c0ba;
+	background: var(--me-danger-soft);
+	color: var(--me-danger);
+}
+
+.magneroseo-editor .me-btn.is-small {
+	min-height: 30px;
+	padding: 3px 9px;
+	font-size: 12px;
+}
+
+.magneroseo-editor .me-btn[aria-pressed="true"] {
+	background: var(--me-ink);
+	color: #fff;
+}
+
+.magneroseo-editor .me-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 7px;
+	border: 1px solid var(--me-border);
+	border-radius: 5px;
+	background: var(--me-bg);
+	color: var(--me-muted);
+	font-size: 11px;
+	font-weight: 650;
+	line-height: 1.6;
+	white-space: nowrap;
+}
+
+.magneroseo-editor .me-badge.is-primary {
+	background: var(--me-soft);
+	color: var(--me-primary);
+}
+
+.magneroseo-editor .me-badge.is-good {
+	border-color: #d2e8d8;
+	background: var(--me-good-soft);
+	color: var(--me-good);
+}
+
+.magneroseo-editor .me-badge.is-warn {
+	border-color: #efdfba;
+	background: var(--me-warn-soft);
+	color: var(--me-warn);
+}
+
+.magneroseo-editor .me-badge.is-bad {
+	border-color: #edcfc8;
+	background: var(--me-danger-soft);
+	color: var(--me-danger);
+}
+
+.magneroseo-editor .me-notice {
+	display: flex;
+	gap: 9px;
+	margin-bottom: 14px;
+	padding: 10px 12px;
+	border: 1px solid var(--me-border);
+	border-radius: 8px;
+	background: var(--me-soft);
+	color: var(--me-primary);
+	font-size: 12.5px;
+}
+
+.magneroseo-editor .me-notice-body {
+	min-width: 0;
+}
+
+.magneroseo-editor .me-notice .me-icon {
+	margin-top: 2px;
+}
+
+.magneroseo-editor .me-notice.is-warn {
+	border-color: #e9d9b3;
+	background: var(--me-warn-soft);
+	color: var(--me-warn);
+}
+
+.magneroseo-editor .me-notice.is-bad {
+	border-color: #e9c9c4;
+	background: var(--me-danger-soft);
+	color: var(--me-danger);
+}
+
+.magneroseo-editor .me-sec .me-notice,
+.magneroseo-editor .me-foot .me-notice {
+	margin-bottom: 0;
+}
+
+.magneroseo-editor > .me-notice:first-child {
+	margin-top: 12px;
+}
+
+.magneroseo-editor .me-card {
+	display: grid;
+	gap: 8px;
+	justify-items: start;
+	padding: 16px;
+	border: 1px dashed var(--me-border);
+	border-radius: 10px;
+	background: var(--me-bg);
+	color: var(--me-text);
+}
+
+.magneroseo-editor .me-card p {
+	color: var(--me-muted);
+}
+
+.magneroseo-editor .me-card .me-icon {
+	color: var(--me-primary);
+}
+
+.magneroseo-editor .me-card.is-warn,
+.magneroseo-editor .me-card.is-bad {
+	border-style: solid;
+	border-color: #e9c9c4;
+	background: var(--me-danger-soft);
+}
+
+.magneroseo-editor .me-card.is-warn {
+	border-color: #e9d9b3;
+	background: var(--me-warn-soft);
+}
+
+.magneroseo-editor .me-card.is-warn .me-icon,
+.magneroseo-editor .me-card.is-warn .me-h4 {
+	color: var(--me-warn);
+}
+
+.magneroseo-editor .me-card.is-bad .me-icon,
+.magneroseo-editor .me-card.is-bad .me-h4 {
+	color: var(--me-danger);
+}
+
+.magneroseo-editor .me-card.is-bad p,
+.magneroseo-editor .me-card.is-warn p {
+	color: var(--me-text);
+}
+
+/* A part that changed elsewhere: the card above the tabs and the copy of edits that a stored version replaced. */
+.magneroseo-editor .me-conflict {
+	margin-bottom: 14px;
+}
+
+.magneroseo-editor .me-conflict-rows {
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.magneroseo-editor .me-conflict-rows > li {
+	display: grid;
+	gap: 3px;
+	padding: 8px 0;
+	border-top: 1px solid var(--me-border);
+	color: var(--me-text);
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-editor .me-conflict-who {
+	font-weight: 650;
+}
+
+.magneroseo-editor .me-conflict-detail {
+	margin: 0 0 4px;
+	padding-left: 16px;
+	color: var(--me-muted);
+	font-size: 12px;
+}
+
+.magneroseo-editor .me-sk-title {
+	color: var(--me-ink);
+	font-weight: 650;
+}
+
+.magneroseo-editor .me-sk {
+	height: 14px;
+	border-radius: 5px;
+	background: linear-gradient(90deg, var(--me-soft), var(--me-bg), var(--me-soft));
+	background-size: 200% 100%;
+	animation: magneroseo-shimmer 1.6s infinite;
+}
+
+@keyframes magneroseo-shimmer {
+	to {
+		background-position: -200% 0;
+	}
+}
+
+.magneroseo-editor .me-segmented {
+	display: inline-flex;
+	gap: 3px;
+	padding: 3px;
+	border: 1px solid var(--me-border);
+	border-radius: 8px;
+	background: var(--me-bg);
+}
+
+.magneroseo-editor .me-segmented button {
+	min-height: 26px;
+	padding: 3px 10px;
+	border: 0;
+	border-radius: 5px;
+	background: none;
+	color: var(--me-muted);
+	font-size: 12px;
+	font-weight: 650;
+	cursor: pointer;
+}
+
+.magneroseo-editor .me-segmented [aria-pressed="true"] {
+	background: #fff;
+	box-shadow: 0 1px 4px #0b1e4315;
+	color: var(--me-primary);
+}
+
+/* ---------- Score ---------- */
+.magneroseo-editor .me-score {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.magneroseo-editor .me-score-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.magneroseo-editor .me-score-title strong {
+	color: var(--me-text);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+/* No score because no keyphrase is written: the words and the button to add one sit in a column beside the dash. */
+.magneroseo-editor .me-score.is-empty {
+	align-items: flex-start;
+}
+
+.magneroseo-editor .me-score-body {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 6px;
+	min-width: 0;
+}
+
+.magneroseo-editor .me-score-body .me-help {
+	margin: 0;
+}
+
+/* The notice of a site that is closed to search engines: its link (Settings → Reading) reads as a link. */
+.magneroseo-editor .me-site-note a {
+	color: inherit;
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+.magneroseo-editor .me-site-note p {
+	margin: 0;
+}
+
+.magneroseo-editor .me-site-note p + p {
+	margin-top: 4px;
+}
+
+.magneroseo-editor .me-pill {
+	flex: none;
+	padding: 3px 7px;
+	border-radius: 5px;
+	background: var(--me-good-soft);
+	color: var(--me-good);
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1.5;
+	white-space: nowrap;
+}
+
+.magneroseo-editor .me-pill[data-band="warning"] {
+	background: var(--me-warn-soft);
+	color: var(--me-warn);
+}
+
+.magneroseo-editor .me-pill[data-band="problem"] {
+	background: var(--me-danger-soft);
+	color: var(--me-danger);
+}
+
+.magneroseo-editor .me-pill[data-band="none"] {
+	background: var(--me-soft);
+	color: var(--me-muted);
+}
+
+/* The small print at the end of the General tab. */
+.magneroseo-editor .me-fine {
+	display: grid;
+	gap: 3px;
+	color: var(--me-muted);
+	font-size: 9px;
+	line-height: 1.5;
+}
+
+/* ---------- Keyphrases ---------- */
+.magneroseo-editor .me-kw-row {
+	display: flex;
+	align-items: flex-end;
+	gap: 8px;
+}
+
+.magneroseo-editor .me-chips {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.magneroseo-editor .me-chip {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 4px 6px 4px 10px;
+	border: 1px solid var(--me-border);
+	border-radius: 7px;
+	background: var(--me-soft);
+}
+
+.magneroseo-editor .me-chip-text {
+	flex: 1;
+	min-width: 0;
+	color: var(--me-ink);
+	font-weight: 650;
+	overflow-wrap: anywhere;
+}
+
+/* ---------- Search result preview ---------- */
+.magneroseo-editor .me-snip {
+	display: grid;
+	gap: 3px;
+	min-width: 0;
+	padding: 18px;
+	border: 1px solid var(--me-border);
+	border-radius: 7px;
+	background: #fff;
+}
+
+.magneroseo-editor .me-snip[data-device="mobile"] {
+	width: 100%;
+	max-width: 300px;
+	margin-inline: auto;
+}
+
+.magneroseo-editor .me-snip-site {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.magneroseo-editor .me-snip-name {
+	color: var(--me-muted);
+	font-size: 9px;
+	overflow-wrap: anywhere;
+}
+
+/* The preview card is a picture of the result; the fields that change it are below it. */
+.magneroseo-editor .me-pv-url,
+.magneroseo-editor .me-pv-title,
+.magneroseo-editor .me-pv-desc {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-editor .me-pv-url {
+	color: var(--me-muted);
+	font-size: 8px;
+}
+
+.magneroseo-editor .me-pv-title {
+	color: var(--me-ink);
+	font-size: 15px;
+	line-height: 1.35;
+}
+
+.magneroseo-editor .me-pv-desc {
+	color: var(--me-muted);
+	font-size: 10px;
+	line-height: 1.6;
+}
+
+.magneroseo-editor .me-permalink {
+	gap: 6px;
+}
+
+/*
+ * Only the slug is in the field, which is as wide as the SEO title field and 38 pixels high; the text starts 13 pixels from the edge like the title. The address around it (site, base,
+ * ending) is the muted line under the field, which wraps instead of taking room from the slug.
+ */
+.magneroseo-editor .me-slug-input {
+	display: block;
+	width: 100%;
+	max-width: none;
+	min-width: 0;
+	height: 38px;
+	min-height: 0;
+	margin: 0;
+	padding: 0 12px;
+	border: 1px solid var(--me-control);
+	border-radius: var(--me-radius);
+	background: var(--me-surface);
+	box-shadow: none;
+	color: var(--me-text);
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.magneroseo-editor .me-slug-input::placeholder {
+	color: var(--me-muted);
+	opacity: 1;
+}
+
+.magneroseo-editor .me-slug-address {
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-editor .me-slug-note {
+	color: var(--me-warn);
+	font-size: 11.5px;
+}
+
+.magneroseo-editor .me-snip-field {
+	display: grid;
+	gap: 6px;
+	min-width: 0;
+}
+
+/*
+ * The two fields of the search result, as plain form fields: the text of the field is what a search engine would show while it is not being edited. The script sets the height of each to
+ * its scrollHeight on every render; a cap stops the field at two lines (title) or four lines (description) and the rest scrolls. The 1px edge is an inset shadow, not a border, because
+ * scrollHeight leaves the border out and a real border would make the field scroll by two pixels below the cap.
+ */
+.magneroseo-editor .me-snip-title,
+.magneroseo-editor .me-snip-desc {
+	display: block;
+	width: 100%;
+	min-width: 0;
+	min-height: 38px;
+	max-height: calc(2.8em + 20px);
+	margin: 0;
+	padding: 10px 13px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	border: 0;
+	border-radius: var(--me-radius);
+	background: var(--me-surface);
+	box-shadow: inset 0 0 0 1px var(--me-control);
+	color: var(--me-text);
+	cursor: text;
+	font-size: 12px;
+	line-height: 1.4;
+	resize: none;
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-editor .me-snip-desc {
+	min-height: calc(5.6em + 20px);
+	max-height: calc(5.6em + 20px);
+}
+
+.magneroseo-editor .me-snip-title:is(:focus, :focus-visible),
+.magneroseo-editor .me-snip-desc:is(:focus, :focus-visible) {
+	box-shadow: inset 0 0 0 1px var(--me-control);
+}
+
+.magneroseo-editor .me-snip-title[aria-invalid="true"],
+.magneroseo-editor .me-snip-desc[aria-invalid="true"] {
+	background: #fffafa;
+	box-shadow: inset 0 0 0 1px var(--me-danger);
+}
+
+.magneroseo-editor .me-snip-title.is-default,
+.magneroseo-editor .me-snip-desc.is-default {
+	font-style: italic;
+}
+
+.magneroseo-editor .me-snip-title::placeholder,
+.magneroseo-editor .me-snip-desc::placeholder {
+	color: var(--me-muted);
+	font-style: normal;
+	opacity: 1;
+}
+
+.magneroseo-editor .me-len {
+	display: grid;
+	gap: 3px;
+	font-size: 11.5px;
+	line-height: 1.35;
+}
+
+.magneroseo-editor .me-len-text {
+	color: var(--me-muted);
+}
+
+.magneroseo-editor .me-len-text strong {
+	font-weight: 750;
+}
+
+.magneroseo-editor .me-len-bar {
+	display: block;
+	height: 3px;
+	overflow: hidden;
+	border-radius: 3px;
+	background: var(--me-soft);
+}
+
+.magneroseo-editor .me-len-bar > span {
+	display: block;
+	width: 0;
+	height: 100%;
+	border-radius: 3px;
+	background: var(--me-primary);
+}
+
+.magneroseo-editor .me-len[data-band="good"] .me-len-text {
+	color: var(--me-good);
+}
+
+.magneroseo-editor .me-len[data-band="good"] .me-len-bar > span {
+	background: var(--me-good);
+}
+
+.magneroseo-editor .me-len[data-band="warning"] .me-len-text {
+	color: var(--me-warn);
+}
+
+.magneroseo-editor .me-len[data-band="warning"] .me-len-bar > span {
+	background: var(--me-warn);
+}
+
+.magneroseo-editor .me-len[data-band="problem"] .me-len-text {
+	color: var(--me-danger);
+}
+
+.magneroseo-editor .me-len[data-band="problem"] .me-len-bar > span {
+	background: var(--me-danger);
+}
+
+.magneroseo-editor .me-snip-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 0 14px;
+}
+
+.magneroseo-editor .me-snip-bar > details[open] {
+	flex: 1 0 100%;
+}
+
+.magneroseo-editor .me-details > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	min-height: 28px;
+	border-radius: 6px;
+	color: var(--me-primary);
+	font-size: 12px;
+	font-weight: 650;
+	cursor: pointer;
+	list-style: none;
+}
+
+.magneroseo-editor .me-details > summary::-webkit-details-marker {
+	display: none;
+}
+
+.magneroseo-editor .me-details > summary .me-chev {
+	transition: transform 0.15s;
+}
+
+.magneroseo-editor .me-details[open] > summary .me-chev {
+	transform: rotate(180deg);
+}
+
+.magneroseo-editor .me-tok-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-top: 4px;
+}
+
+.magneroseo-editor .me-tok {
+	min-height: 28px;
+	margin: 0;
+	padding: 2px 8px;
+	border: 1px solid var(--me-border);
+	border-radius: 6px;
+	background: var(--me-soft);
+	color: var(--me-primary);
+	font: 600 12px/1.4 var(--me-mono);
+	cursor: pointer;
+}
+
+.magneroseo-editor .me-tok:hover:not(:disabled) {
+	border-color: #b7c6d5;
+	background: #fff;
+}
+
+.magneroseo-editor .me-tok-target {
+	margin-left: auto;
+	color: var(--me-muted);
+	font-size: 11.5px;
+}
+
+/* ---------- Checks ---------- */
+.magneroseo-editor .me-groups {
+	display: grid;
+	gap: 10px;
+	margin-top: 4px;
+}
+
+.magneroseo-editor .me-group {
+	min-width: 0;
+	border: 1px solid var(--me-border);
+	border-radius: 9px;
+	background: #fff;
+}
+
+.magneroseo-editor .me-group > summary {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 12px;
+	color: var(--me-ink);
+	font-size: 13px;
+	font-weight: 700;
+	cursor: pointer;
+	list-style: none;
+}
+
+.magneroseo-editor .me-group > summary::-webkit-details-marker {
+	display: none;
+}
+
+.magneroseo-editor .me-group-name {
+	flex: 1;
+	min-width: 0;
+}
+
+.magneroseo-editor .me-group > summary .me-chev {
+	color: var(--me-muted);
+	transition: transform 0.15s;
+}
+
+.magneroseo-editor .me-group[open] > summary .me-chev {
+	transform: rotate(180deg);
+}
+
+.magneroseo-editor .me-finds {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.magneroseo-editor .me-find {
+	display: grid;
+	grid-template-columns: 20px minmax(0, 1fr);
+	gap: 2px 10px;
+	margin: 0;
+	padding: 10px 12px;
+	border-top: 1px solid var(--me-border);
+}
+
+.magneroseo-editor .me-find[data-status="good"] .me-icon,
+.magneroseo-editor .me-find[data-status="good"] .me-find-word {
+	color: var(--me-good);
+}
+
+.magneroseo-editor .me-find[data-status="warning"] .me-icon,
+.magneroseo-editor .me-find[data-status="warning"] .me-find-word {
+	color: var(--me-warn);
+}
+
+.magneroseo-editor .me-find[data-status="problem"] .me-icon,
+.magneroseo-editor .me-find[data-status="problem"] .me-find-word {
+	color: var(--me-danger);
+}
+
+.magneroseo-editor .me-find[data-status="info"] .me-icon,
+.magneroseo-editor .me-find[data-status="info"] .me-find-word {
+	color: var(--me-primary);
+}
+
+.magneroseo-editor .me-find .me-icon {
+	margin-top: 1px;
+}
+
+.magneroseo-editor .me-find-main {
+	display: grid;
+	gap: 4px;
+	justify-items: start;
+	min-width: 0;
+}
+
+.magneroseo-editor .me-find-line {
+	color: var(--me-text);
+}
+
+.magneroseo-editor .me-find-word {
+	margin-right: 4px;
+	font-size: 11px;
+	font-weight: 750;
+	letter-spacing: 0.3px;
+	text-transform: uppercase;
+}
+
+.magneroseo-editor .me-none {
+	margin: 0;
+	padding: 10px 12px;
+	border-top: 1px solid var(--me-border);
+	color: var(--me-muted);
+	font-size: 12.5px;
+}
+
+.magneroseo-editor .me-reuse-box {
+	display: grid;
+	gap: 8px;
+	justify-items: start;
+}
+
+/* ---------- Advanced ---------- */
+.magneroseo-editor .me-tagbox {
+	display: grid;
+	gap: 4px;
+	padding: 10px 12px;
+	border: 1px dashed var(--me-border);
+	border-radius: 8px;
+	background: var(--me-bg);
+}
+
+.magneroseo-editor .me-tag-label {
+	color: var(--me-primary);
+	font-size: 11px;
+	font-weight: 750;
+	letter-spacing: 0.4px;
+	text-transform: uppercase;
+}
+
+/* ---------- Schema entries ---------- */
+.magneroseo-editor .me-entries {
+	display: grid;
+	gap: 10px;
+}
+
+.magneroseo-editor .me-entry {
+	min-width: 0;
+	border: 1px solid var(--me-border);
+	border-radius: 9px;
+	background: #fff;
+}
+
+.magneroseo-editor .me-entry.is-removed {
+	background: var(--me-bg);
+	opacity: 0.75;
+}
+
+.magneroseo-editor .me-entry-head {
+	display: flex;
+	align-items: center;
+	padding: 4px 8px 4px 4px;
+}
+
+.magneroseo-editor .me-entry-toggle {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
+	min-height: 38px;
+	margin: 0;
+	padding: 4px 8px;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+	color: var(--me-ink);
+	font-size: 13px;
+	font-weight: 700;
+	text-align: left;
+	cursor: pointer;
+}
+
+.magneroseo-editor .me-entry-toggle:hover {
+	background: var(--me-soft);
+}
+
+.magneroseo-editor .me-entry-toggle .me-chev {
+	margin-left: auto;
+	color: var(--me-muted);
+	transition: transform 0.15s;
+}
+
+.magneroseo-editor .me-entry-toggle[aria-expanded="true"] .me-chev {
+	transform: rotate(180deg);
+}
+
+.magneroseo-editor .me-entry-name {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-editor .me-entry-id {
+	color: var(--me-muted);
+	font: 500 11px/1.4 var(--me-mono);
+}
+
+.magneroseo-editor .me-entry-body {
+	display: grid;
+	gap: 12px;
+	padding: 12px;
+	border-top: 1px solid var(--me-border);
+}
+
+.magneroseo-editor .me-rep {
+	display: grid;
+	gap: 10px;
+	padding: 10px;
+	border: 1px solid var(--me-border);
+	border-radius: 8px;
+	background: var(--me-bg);
+}
+
+.magneroseo-editor .me-rep-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.magneroseo-editor .me-rep-head strong {
+	color: var(--me-ink);
+	font-size: 12px;
+}
+
+.magneroseo-editor .me-rep-actions {
+	display: flex;
+	gap: 2px;
+}
+
+.magneroseo-editor .me-diag,
+.magneroseo-editor .me-saved {
+	display: grid;
+	gap: 6px;
+}
+
+.magneroseo-editor .me-type-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.magneroseo-editor .me-type {
+	display: grid;
+	grid-template-columns: 18px minmax(0, 1fr);
+	gap: 2px 8px;
+	align-items: start;
+	padding: 9px 10px;
+	border: 1px solid var(--me-border);
+	border-radius: 8px;
+	background: #fff;
+	cursor: pointer;
+}
+
+.magneroseo-editor .me-type:hover {
+	background: var(--me-soft);
+}
+
+.magneroseo-editor .me-type:has(input:checked) {
+	border-color: var(--me-primary);
+	background: var(--me-soft);
+	box-shadow: inset 0 0 0 1px var(--me-primary);
+}
+
+.magneroseo-editor .me-type input {
+	grid-row: span 2;
+	width: 16px;
+	height: 16px;
+	margin: 2px 0 0;
+	accent-color: var(--me-primary);
+}
+
+.magneroseo-editor .me-type strong {
+	color: var(--me-ink);
+	font-size: 13px;
+}
+
+.magneroseo-editor .me-type span {
+	color: var(--me-muted);
+	font-size: 11.5px;
+	line-height: 1.4;
+}
+
+.magneroseo-editor .me-dialog-foot {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.magneroseo-editor.me-modal-body {
+	display: grid;
+	gap: 12px;
+	padding: 0;
+	min-width: min(520px, 80vw);
+	max-width: 100%;
+}
+
+/* ---------- Social ---------- */
+.magneroseo-editor .me-soc {
+	min-width: 0;
+	overflow: hidden;
+	border: 1px solid var(--me-border);
+	border-radius: 10px;
+	background: var(--me-bg);
+}
+
+.magneroseo-editor .me-soc-art {
+	position: relative;
+	display: grid;
+	place-items: center;
+	aspect-ratio: 1.91;
+	overflow: hidden;
+	background: #0e2e41;
+	color: #d9e1ed;
+	text-align: center;
+}
+
+.magneroseo-editor .me-soc-art.is-empty {
+	padding: 10px;
+	background: var(--me-soft);
+	color: var(--me-muted);
+}
+
+.magneroseo-editor .me-soc-img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.magneroseo-editor .me-soc-art-text {
+	display: grid;
+	gap: 6px;
+	justify-items: center;
+	font-size: 11.5px;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-editor .me-soc-copy {
+	display: grid;
+	gap: 3px;
+	padding: 10px 12px 12px;
+	background: var(--me-bg);
+}
+
+.magneroseo-editor .me-soc-domain {
+	color: var(--me-muted);
+	font-size: 11px;
+	letter-spacing: 0.6px;
+}
+
+.magneroseo-editor .me-soc-title {
+	display: -webkit-box;
+	overflow: hidden;
+	color: var(--me-ink);
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+	line-clamp: 2;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+
+.magneroseo-editor .me-soc-desc {
+	display: -webkit-box;
+	overflow: hidden;
+	color: #4d5560;
+	font-size: 13px;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+	line-clamp: 2;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+
+.magneroseo-editor .me-soc[data-platform="x"] {
+	border-radius: 16px;
+	background: #fff;
+}
+
+.magneroseo-editor .me-soc[data-platform="x"] .me-soc-copy {
+	background: #fff;
+}
+
+.magneroseo-editor .me-soc[data-platform="x"] .me-soc-domain {
+	order: 3;
+	font-size: 12px;
+	letter-spacing: 0;
+	text-transform: lowercase;
+}
+
+.magneroseo-editor .me-soc[data-platform="x"] .me-soc-title {
+	font-size: 14px;
+	font-weight: 650;
+	line-clamp: 1;
+	-webkit-line-clamp: 1;
+}
+
+.magneroseo-editor .me-image-field {
+	display: grid;
+	gap: 8px;
+}
+
+.magneroseo-editor .me-chosen {
+	display: grid;
+	gap: 4px;
+}
+
+/* ---------- Footer ---------- */
+.magneroseo-editor .me-foot {
+	position: sticky;
+	bottom: 0;
+	z-index: 2;
+	display: grid;
+	gap: 8px;
+	margin: 12px -16px -16px;
+	padding: 10px 16px 12px;
+	border-top: 1px solid var(--me-border);
+	background: var(--me-surface);
+	font-size: 12px;
+}
+
+.magneroseo-editor .me-status {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--me-muted);
+	font-weight: 650;
+}
+
+.magneroseo-editor .me-status.is-dirty {
+	color: var(--me-ink);
+}
+
+.magneroseo-editor .me-status.is-invalid {
+	color: var(--me-danger);
+}
+
+.magneroseo-editor .me-dot {
+	flex: none;
+	width: 9px;
+	height: 9px;
+	border: 2px solid var(--me-control);
+	border-radius: 50%;
+}
+
+.magneroseo-editor .me-status.is-dirty .me-dot {
+	border-color: var(--me-accent);
+	background: var(--me-accent);
+}
+
+.magneroseo-editor .me-outcomes {
+	display: grid;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.magneroseo-editor .me-outcomes li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 6px;
+	margin: 0;
+}
+
+.magneroseo-editor .me-outcomes li.is-good {
+	color: var(--me-good);
+}
+
+.magneroseo-editor .me-outcomes li.is-bad {
+	color: var(--me-danger);
+}
+
+.magneroseo-editor .me-foot-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/*
+ * ---------- The compact panel ----------
+ * The look of the sidebar body (class me-pane on its root, so the dialog and the row beside the Update button keep their own look): a grey surface, 20 pixels of padding, 15 pixels between the
+ * parts, text-only tabs, 12 pixel labels, 38 pixel fields, flat checks and a footer that is part of the page, not a bar over it. The size of the sidebar is WordPress's; the design measures 365 pixels
+ * and nothing here forces that width.
+ */
+.magneroseo-editor.me-pane {
+	padding: 16px 20px 20px;
+	background: var(--me-bg);
+	font-size: 12px;
+}
+
+.magneroseo-editor.me-pane .me-tabs {
+	display: flex;
+	gap: 25px;
+	margin: 0;
+	padding: 0;
+	background: none;
+}
+
+.magneroseo-editor.me-pane .me-tab {
+	display: block;
+	flex: none;
+	padding: 10px 1px 13px;
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.magneroseo-editor.me-pane .me-tab[aria-selected="true"] {
+	font-weight: 700;
+}
+
+.magneroseo-editor.me-pane .me-tab[aria-selected="true"]::after {
+	right: 0;
+	left: 0;
+	height: 2px;
+	border-radius: 0;
+}
+
+.magneroseo-editor.me-pane .me-tab-dot {
+	top: 8px;
+	right: -7px;
+	width: 6px;
+	height: 6px;
+}
+
+.magneroseo-editor.me-pane .me-panel {
+	display: grid;
+	gap: 15px;
+	padding-top: 15px;
+}
+
+.magneroseo-editor.me-pane .me-sec {
+	gap: 7px;
+	margin-bottom: 0;
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+
+.magneroseo-editor.me-pane .me-panel > .me-sec:last-child {
+	padding-bottom: 0;
+}
+
+.magneroseo-editor.me-pane .me-sec.is-quiet-head > .me-sec-head {
+	justify-content: flex-end;
+}
+
+.magneroseo-editor.me-pane .me-sec.is-quiet-head > .me-sec-head > .me-h3 {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+
+.magneroseo-editor.me-pane .me-h3,
+.magneroseo-editor.me-pane .me-label,
+.magneroseo-editor.me-pane .me-fieldset legend {
+	color: var(--me-text);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0;
+}
+
+.magneroseo-editor.me-pane .me-help,
+.magneroseo-editor.me-pane .me-error {
+	font-size: 10px;
+}
+
+.magneroseo-editor.me-pane .me-input,
+.magneroseo-editor.me-pane .me-select,
+.magneroseo-editor.me-pane .me-textarea {
+	min-height: 38px;
+	padding: 9px 12px;
+	font-size: 12px;
+}
+
+/* A one-line field is 38 pixels high whatever its font size; the padding is on the sides only, so the text is centred and is never cut at 16 pixels on narrow screens. */
+.magneroseo-editor.me-pane .me-input {
+	height: 38px;
+	padding-block: 0;
+}
+
+/* Four lines of text at its own font size (87.2 pixels at 12, 109.6 at 16); it can still be dragged taller and scrolls when longer. */
+.magneroseo-editor.me-pane .me-textarea {
+	min-height: calc(5.6em + 20px);
+}
+
+/* The Add button has the height of the keyphrase field beside it. */
+.magneroseo-editor.me-pane .me-kw-row > .me-btn.is-small {
+	flex: none;
+	height: 38px;
+	min-height: 38px;
+	padding: 0 12px;
+	font-size: 12px;
+}
+
+.magneroseo-editor.me-pane .me-kw-row .me-label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+
+/* Top-aligned, so an error line under the keyphrase field does not move the Add button off the field. */
+.magneroseo-editor.me-pane .me-kw-row {
+	align-items: flex-start;
+}
+
+.magneroseo-editor.me-pane .me-btn,
+.magneroseo-editor.me-pane .me-check,
+.magneroseo-editor.me-pane .me-segmented button {
+	font-size: 12px;
+}
+
+.magneroseo-editor.me-pane .me-btn.is-small,
+.magneroseo-editor.me-pane .me-segmented button {
+	font-size: 10px;
+}
+
+.magneroseo-editor.me-pane .me-notice {
+	margin-bottom: 0;
+	font-size: 11px;
+}
+
+.magneroseo-editor.me-pane > .me-notice:first-child {
+	margin-top: 0;
+}
+
+.magneroseo-editor.me-pane > .me-notice,
+.magneroseo-editor.me-pane > .me-conflict {
+	margin-bottom: 15px;
+}
+
+/* The measure under a field: one small line, the colour of the band on its words; the bar is not drawn. */
+.magneroseo-editor.me-pane .me-len {
+	font-size: 9px;
+}
+
+.magneroseo-editor.me-pane .me-len-bar {
+	display: none;
+}
+
+.magneroseo-editor.me-pane .me-details > summary,
+.magneroseo-editor.me-pane .me-tok-target {
+	font-size: 10px;
+}
+
+.magneroseo-editor.me-pane .me-snip-bar {
+	margin-top: -4px;
+}
+
+.magneroseo-editor.me-pane .me-snip[data-device="mobile"] .me-pv-title {
+	font-size: 14px;
+}
+
+/* Checks: flat rows with a hairline between, the status in the icon and in a word that only a screen reader gets. */
+.magneroseo-editor.me-pane .me-groups {
+	gap: 0;
+	margin-top: 0;
+}
+
+.magneroseo-editor.me-pane .me-group {
+	border: 0;
+	border-radius: 0;
+	background: none;
+}
+
+.magneroseo-editor.me-pane .me-group > summary {
+	padding: 9px 0 4px;
+	font-size: 10px;
+}
+
+.magneroseo-editor.me-pane .me-find {
+	grid-template-columns: 16px minmax(0, 1fr);
+	gap: 2px 9px;
+	padding: 9px 0;
+	border-top: 0;
+	border-bottom: 1px solid var(--me-border);
+}
+
+.magneroseo-editor.me-pane .me-find-line {
+	color: var(--me-muted);
+	font-size: 10px;
+}
+
+.magneroseo-editor.me-pane .me-find-word {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+
+.magneroseo-editor.me-pane .me-find-main {
+	gap: 3px;
+}
+
+.magneroseo-editor.me-pane .me-find .me-btn.is-small {
+	min-height: 24px;
+	padding: 2px 8px;
+	border-color: transparent;
+	background: none;
+	color: var(--me-primary);
+}
+
+.magneroseo-editor.me-pane .me-find .me-btn.is-small:hover:not(:disabled) {
+	background: var(--me-soft);
+}
+
+.magneroseo-editor.me-pane .me-none {
+	padding: 9px 0;
+	font-size: 10px;
+}
+
+.magneroseo-editor.me-pane .me-check {
+	font-size: 10px;
+}
+
+/* Footer: part of the page, short, two states on two short lines and the two buttons in one row. */
+.magneroseo-editor.me-pane .me-foot {
+	position: static;
+	gap: 6px;
+	margin: 15px 0 0;
+	padding: 12px 0 0;
+	background: none;
+	font-size: 10px;
+}
+
+.magneroseo-editor.me-pane .me-status {
+	align-items: flex-start;
+	font-size: 10px;
+}
+
+.magneroseo-editor.me-pane .me-status .me-dot {
+	margin-top: 4px;
+}
+
+.magneroseo-editor.me-pane .me-foot-buttons .me-btn {
+	min-height: 32px;
+	padding: 4px 12px;
+	font-size: 12px;
+}
+
+/* ---------- Narrow sidebars, motion, contrast ---------- */
+@media (max-width: 782px) {
+	.magneroseo-editor .me-input,
+	.magneroseo-editor .me-select,
+	.magneroseo-editor .me-textarea,
+	.magneroseo-editor .me-slug-input,
+	.magneroseo-editor .me-snip-desc,
+	.magneroseo-editor.me-pane .me-input,
+	.magneroseo-editor.me-pane .me-select,
+	.magneroseo-editor.me-pane .me-textarea,
+	.magneroseo-editor.me-pane .me-snip-title,
+	.magneroseo-editor.me-pane .me-snip-desc,
+	.magneroseo-editor.me-pane .me-slug-input {
+		font-size: 16px;
+	}
+}
+
+@media (max-width: 479px) {
+	.magneroseo-editor .me-grid-2,
+	.magneroseo-editor .me-type-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/*
+ * The width of the panel, not of the window: WordPress gives a plugin sidebar about 280 pixels and the person can leave it so. Under 320 pixels the two column parts become one
+ * column, the tab labels shrink and a segmented control fills the row, so that nothing needs a sideways scroll.
+ */
+@container magneroseo-editor (max-width: 320px) {
+	.magneroseo-editor .me-grid-2,
+	.magneroseo-editor .me-type-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.magneroseo-editor .me-tab {
+		font-size: 11px;
+	}
+
+	.magneroseo-editor.me-pane .me-tabs {
+		gap: 10px;
+	}
+
+	.magneroseo-editor.me-pane .me-tab {
+		font-size: 11px;
+	}
+
+	.magneroseo-editor .me-segmented {
+		display: flex;
+		width: 100%;
+	}
+
+	.magneroseo-editor .me-segmented button {
+		flex: 1 1 0;
+		padding-inline: 6px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.magneroseo-editor .me-sk {
+		animation: none;
+	}
+
+	.magneroseo-editor .me-details > summary .me-chev,
+	.magneroseo-editor .me-group > summary .me-chev,
+	.magneroseo-editor .me-entry-toggle .me-chev {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.magneroseo-editor .me-segmented [aria-pressed="true"],
+	.magneroseo-editor .me-btn[aria-pressed="true"] {
+		outline: 2px solid ButtonText;
+	}
+
+	.magneroseo-editor .me-tab[aria-selected="true"]::after {
+		background: Highlight;
+	}
+
+	.magneroseo-editor .me-pill {
+		border: 1px solid CanvasText;
+	}
+
+	/* Forced colours drop the inset shadow that is the edge of the two search result fields. */
+	.magneroseo-editor .me-snip-title:not(:focus-visible),
+	.magneroseo-editor .me-snip-desc:not(:focus-visible) {
+		outline: 1px solid CanvasText;
+		outline-offset: -1px;
+	}
+}

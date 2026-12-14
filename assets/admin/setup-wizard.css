@@ -1,0 +1,1128 @@
+/**
+ * Magnero SEO: the full screen setup wizard (SetupPanel::serve_wizard(), WizardPage).
+ *
+ * Loaded only by the document of the wizard, which is printed in place of the setup page: no admin menu, no admin bar and no other stylesheet of
+ * WordPress or of the plugin is on that page, so every rule sits below .magneroseo-wizard (the wrapper of the document's content) or
+ * .magneroseo-wizard-document (its body element) and nothing here reaches another admin screen. The colours, the font, the radii and the spacing are the
+ * tokens of tokens.css.
+ *
+ * On the identity step the document also loads the media library of WordPress for the logo. Its dialog is added to the body, beside the wrapper, so no
+ * rule below .magneroseo-wizard changes the dialog; the dialog keeps the stylesheets of WordPress (media-views and the buttons below .wp-core-ui), which
+ * reach nothing of the wizard. Only the hiding of screen reader text is shared, because the dialog uses that class and nothing else of the page gives it.
+ */
+
+/* The document. */
+.magneroseo-wizard-document {
+	margin: 0;
+	background: var(--o-bg);
+}
+
+.magneroseo-wizard {
+	min-height: 100vh;
+	margin: 0;
+	background: var(--o-bg);
+	color: var(--o-text);
+	font-family: var(--o-font);
+	font-size: 14px;
+	line-height: 1.55;
+	-webkit-font-smoothing: antialiased;
+}
+
+.magneroseo-wizard *,
+.magneroseo-wizard *::before,
+.magneroseo-wizard *::after {
+	box-sizing: border-box;
+}
+
+.magneroseo-wizard .screen-reader-text,
+.magneroseo-wizard-document .screen-reader-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	border: 0;
+	white-space: nowrap;
+	word-wrap: normal;
+}
+
+.magneroseo-wizard a {
+	color: var(--o-primary);
+}
+
+.magneroseo-wizard a:hover {
+	color: var(--o-primary-hover);
+}
+
+.magneroseo-wizard :focus-visible {
+	outline: 2px solid var(--o-focus);
+	outline-offset: 2px;
+}
+
+.magneroseo-wizard [hidden] {
+	display: none !important;
+}
+
+/* The head: the mark and the name, the progress, the exit. */
+.magneroseo-wizard .magneroseo-wizard-head {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--o-space-5);
+	min-height: var(--o-topbar-height);
+	padding: var(--o-space-3) var(--o-space-6);
+	border-bottom: 1px solid var(--o-border);
+	background: var(--o-surface);
+}
+
+.magneroseo-wizard .magneroseo-wizard-brand {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	margin: 0;
+}
+
+.magneroseo-wizard .magneroseo-wizard-mark {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	border-radius: var(--o-radius);
+	background: var(--o-ink);
+	color: var(--o-accent);
+}
+
+.magneroseo-wizard .magneroseo-wizard-mark::before {
+	content: "";
+	width: 25px;
+	height: 25px;
+	background: currentColor;
+	-webkit-mask: url("hugeicons/seo.svg") center / contain no-repeat;
+	mask: url("hugeicons/seo.svg") center / contain no-repeat;
+}
+
+.magneroseo-wizard .magneroseo-wizard-name {
+	color: var(--o-text);
+	font-size: 22px;
+	font-weight: 800;
+	letter-spacing: -1.2px;
+	line-height: 1.1;
+}
+
+.magneroseo-wizard .magneroseo-wizard-name-light {
+	font-weight: 400;
+}
+
+.magneroseo-wizard .magneroseo-wizard-progress {
+	display: grid;
+	gap: var(--o-space-1);
+	justify-self: center;
+	width: min(420px, 100%);
+}
+
+.magneroseo-wizard .magneroseo-wizard-count {
+	margin: 0;
+	color: var(--o-muted);
+	font-size: 12px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.magneroseo-wizard progress {
+	width: 100%;
+	height: 6px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--o-soft);
+	overflow: hidden;
+	appearance: none;
+}
+
+.magneroseo-wizard progress::-webkit-progress-bar {
+	border-radius: 999px;
+	background: var(--o-soft);
+}
+
+.magneroseo-wizard progress::-webkit-progress-value {
+	border-radius: 999px;
+	background: var(--o-primary);
+}
+
+.magneroseo-wizard progress::-moz-progress-bar {
+	border-radius: 999px;
+	background: var(--o-primary);
+}
+
+.magneroseo-wizard .magneroseo-wizard-exit {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--o-control-height-small);
+	padding: 0 var(--o-space-3);
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius-small);
+	color: var(--o-text);
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.magneroseo-wizard .magneroseo-wizard-exit:hover {
+	border-color: var(--o-hover-border);
+	color: var(--o-ink);
+}
+
+/* The layout: the rail beside one focused step. */
+.magneroseo-wizard .magneroseo-wizard-layout {
+	display: grid;
+	grid-template-columns: 240px minmax(0, 720px);
+	justify-content: center;
+	gap: var(--o-space-6);
+	padding: var(--o-space-6) var(--o-space-6) var(--o-space-7);
+}
+
+.magneroseo-wizard .magneroseo-wizard-rail ol {
+	position: sticky;
+	top: calc(var(--o-topbar-height) + var(--o-space-6));
+	display: grid;
+	gap: var(--o-space-1);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.magneroseo-wizard .magneroseo-wizard-rail-link {
+	display: grid;
+	grid-template-columns: 28px minmax(0, 1fr);
+	align-items: center;
+	gap: var(--o-space-3);
+	padding: var(--o-space-2) var(--o-space-3);
+	border-radius: var(--o-radius-small);
+	color: var(--o-text);
+	text-decoration: none;
+}
+
+.magneroseo-wizard a.magneroseo-wizard-rail-link:hover {
+	background: var(--o-surface);
+	color: var(--o-ink);
+}
+
+.magneroseo-wizard .magneroseo-wizard-rail-number {
+	display: inline-grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border: 1px solid var(--o-border);
+	border-radius: 50%;
+	background: var(--o-surface);
+	color: var(--o-muted);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.magneroseo-wizard .magneroseo-wizard-rail-text {
+	display: grid;
+	min-width: 0;
+}
+
+.magneroseo-wizard .magneroseo-wizard-rail-label {
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.magneroseo-wizard .magneroseo-wizard-rail-state {
+	color: var(--o-muted);
+	font-size: 12px;
+	line-height: 1.3;
+}
+
+.magneroseo-wizard .magneroseo-wizard-rail-step.is-success .magneroseo-wizard-rail-number {
+	border-color: var(--o-success);
+	background: var(--o-success-soft);
+	color: var(--o-success);
+}
+
+.magneroseo-wizard .magneroseo-wizard-rail-step.is-warning .magneroseo-wizard-rail-number {
+	border-color: var(--o-warning);
+	background: var(--o-warning-soft);
+	color: var(--o-warning);
+}
+
+.magneroseo-wizard .magneroseo-wizard-rail-step.is-current .magneroseo-wizard-rail-link {
+	background: var(--o-surface);
+	box-shadow: var(--o-shadow);
+}
+
+.magneroseo-wizard .magneroseo-wizard-rail-step.is-current .magneroseo-wizard-rail-number {
+	border-color: var(--o-primary);
+	background: var(--o-primary);
+	color: var(--o-primary-ink);
+}
+
+/* The step. */
+.magneroseo-wizard .magneroseo-wizard-main {
+	display: grid;
+	align-content: start;
+	gap: var(--o-space-5);
+	min-width: 0;
+}
+
+.magneroseo-wizard .magneroseo-card {
+	display: grid;
+	gap: var(--o-space-4);
+	margin: 0;
+	padding: var(--o-space-6);
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius);
+	background: var(--o-surface);
+	box-shadow: var(--o-shadow);
+}
+
+.magneroseo-wizard .magneroseo-card > header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--o-space-3);
+}
+
+.magneroseo-wizard h1,
+.magneroseo-wizard h3,
+.magneroseo-wizard h4,
+.magneroseo-wizard h5 {
+	margin: 0;
+	color: var(--o-ink);
+	line-height: 1.25;
+}
+
+.magneroseo-wizard h1 {
+	font-size: 26px;
+	font-weight: 800;
+	letter-spacing: -0.6px;
+}
+
+.magneroseo-wizard h1:focus {
+	outline: none;
+}
+
+.magneroseo-wizard h3 {
+	font-size: 20px;
+	font-weight: 700;
+}
+
+.magneroseo-wizard p {
+	margin: 0;
+}
+
+.magneroseo-wizard .description,
+.magneroseo-wizard .magneroseo-field-hint,
+.magneroseo-wizard .magneroseo-small {
+	color: var(--o-muted);
+	font-size: 13px;
+}
+
+.magneroseo-wizard .magneroseo-note {
+	padding: var(--o-space-3) var(--o-space-4);
+	border-radius: var(--o-radius-small);
+	background: var(--o-soft);
+	color: var(--o-text);
+	font-size: 13px;
+}
+
+.magneroseo-wizard ul,
+.magneroseo-wizard .magneroseo-list {
+	margin: 0;
+	padding-left: 1.2em;
+}
+
+.magneroseo-wizard code {
+	padding: 1px 5px;
+	border-radius: 4px;
+	background: var(--o-soft);
+	font-family: var(--o-font-mono);
+	font-size: 12px;
+}
+
+/* The badge of a state. */
+.magneroseo-wizard .magneroseo-badge {
+	display: inline-flex;
+	align-items: center;
+	min-height: 24px;
+	padding: 0 var(--o-space-2);
+	border-radius: 999px;
+	background: var(--o-soft);
+	color: var(--o-muted);
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.magneroseo-wizard .magneroseo-badge.is-success {
+	background: var(--o-success-soft);
+	color: var(--o-success);
+}
+
+.magneroseo-wizard .magneroseo-badge.is-warning {
+	background: var(--o-warning-soft);
+	color: var(--o-warning);
+}
+
+.magneroseo-wizard .magneroseo-badge.is-danger {
+	background: var(--o-danger-soft);
+	color: var(--o-danger);
+}
+
+/* The rows of a form: one column, label above the field. */
+.magneroseo-wizard .form-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.magneroseo-wizard .form-table,
+.magneroseo-wizard .form-table tbody,
+.magneroseo-wizard .form-table tr,
+.magneroseo-wizard .form-table th,
+.magneroseo-wizard .form-table td {
+	display: block;
+}
+
+.magneroseo-wizard .form-table tr {
+	padding: var(--o-space-3) 0;
+	border-top: 1px solid var(--o-border);
+}
+
+.magneroseo-wizard .form-table tr:first-child {
+	border-top: 0;
+}
+
+.magneroseo-wizard .form-table th {
+	padding: 0 0 var(--o-space-2);
+	color: var(--o-ink);
+	font-weight: 700;
+	text-align: left;
+}
+
+.magneroseo-wizard .form-table td {
+	display: grid;
+	gap: var(--o-space-2);
+	padding: 0;
+}
+
+.magneroseo-wizard input[type="text"],
+.magneroseo-wizard input[type="password"],
+.magneroseo-wizard input[type="number"],
+.magneroseo-wizard input[type="url"],
+.magneroseo-wizard select {
+	width: 100%;
+	min-height: var(--o-field-height);
+	padding: 0 var(--o-space-3);
+	border: 1px solid var(--o-control-border);
+	border-radius: var(--o-radius-small);
+	background: var(--o-surface);
+	color: var(--o-text);
+	font: inherit;
+}
+
+.magneroseo-wizard input[type="number"] {
+	max-width: 180px;
+}
+
+.magneroseo-wizard input:disabled,
+.magneroseo-wizard select:disabled {
+	background: var(--o-disabled-bg);
+	color: var(--o-muted);
+}
+
+.magneroseo-wizard input[aria-invalid="true"] {
+	border-color: var(--o-danger);
+}
+
+.magneroseo-wizard input[type="checkbox"] {
+	width: var(--o-check-size);
+	height: var(--o-check-size);
+	margin: 0;
+	accent-color: var(--o-primary);
+}
+
+.magneroseo-wizard .magneroseo-toggle-label {
+	display: inline-flex;
+	align-items: flex-start;
+	gap: var(--o-space-2);
+	cursor: pointer;
+}
+
+.magneroseo-wizard .magneroseo-field {
+	display: grid;
+	gap: var(--o-space-2);
+}
+
+.magneroseo-wizard .magneroseo-field label {
+	color: var(--o-ink);
+	font-weight: 700;
+}
+
+.magneroseo-wizard .magneroseo-media {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--o-space-3);
+}
+
+.magneroseo-wizard .magneroseo-media-thumb {
+	width: 56px;
+	height: 56px;
+	border-radius: var(--o-radius-small);
+	object-fit: cover;
+}
+
+.magneroseo-wizard .magneroseo-media-main {
+	display: grid;
+	flex: 1;
+	gap: var(--o-space-1);
+}
+
+.magneroseo-wizard .magneroseo-media-label.is-error {
+	color: var(--o-danger);
+}
+
+/* The logo of the identity step: the picture, what it is and the buttons of the media library. */
+.magneroseo-wizard .magneroseo-wizard-logo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--o-space-3);
+}
+
+.magneroseo-wizard .magneroseo-wizard-logo-frame {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 160px;
+	height: 96px;
+	padding: var(--o-space-2);
+	border: 1px dashed var(--o-control-border);
+	border-radius: var(--o-radius-small);
+	background: var(--o-surface);
+}
+
+.magneroseo-wizard .magneroseo-wizard-logo.has-image .magneroseo-wizard-logo-frame {
+	border-style: solid;
+	border-color: var(--o-border);
+}
+
+.magneroseo-wizard .magneroseo-wizard-logo-image {
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+}
+
+.magneroseo-wizard .magneroseo-wizard-logo-main {
+	display: grid;
+	flex: 1 1 220px;
+	gap: var(--o-space-2);
+	min-width: 0;
+}
+
+.magneroseo-wizard .magneroseo-wizard-logo-label {
+	margin: 0;
+	color: var(--o-ink);
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-wizard .magneroseo-wizard-logo-label.is-error {
+	color: var(--o-danger);
+}
+
+.magneroseo-wizard .magneroseo-wizard-logo-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--o-space-2);
+	margin: 0;
+}
+
+.magneroseo-wizard .magneroseo-tokens {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--o-space-1);
+}
+
+.magneroseo-wizard .magneroseo-muted {
+	color: var(--o-muted);
+	font-size: 12px;
+}
+
+.magneroseo-wizard .magneroseo-token {
+	min-height: 26px;
+	padding: 0 var(--o-space-2);
+	border: 1px solid var(--o-border);
+	border-radius: 999px;
+	background: var(--o-surface-quiet);
+	color: var(--o-text);
+	font-family: var(--o-font-mono);
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.magneroseo-wizard .magneroseo-token:hover {
+	border-color: var(--o-hover-border);
+}
+
+/* The actions: Back on the left, the answers on the right. */
+.magneroseo-wizard .magneroseo-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--o-space-2);
+}
+
+.magneroseo-wizard .magneroseo-card > .magneroseo-actions:last-of-type,
+.magneroseo-wizard .magneroseo-wizard-actions {
+	justify-content: flex-end;
+}
+
+.magneroseo-wizard .magneroseo-actions .magneroseo-button-quiet {
+	margin-right: auto;
+}
+
+.magneroseo-wizard .button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--o-control-height);
+	padding: 0 var(--o-space-4);
+	border: 1px solid var(--o-control-border);
+	border-radius: var(--o-radius-small);
+	background: var(--o-surface);
+	color: var(--o-text);
+	font: inherit;
+	font-weight: 700;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.magneroseo-wizard .button:hover {
+	border-color: var(--o-ink);
+	color: var(--o-ink);
+}
+
+.magneroseo-wizard .button-primary {
+	border-color: var(--o-primary);
+	background: var(--o-primary);
+	color: var(--o-primary-ink);
+}
+
+.magneroseo-wizard .button-primary:hover {
+	border-color: var(--o-primary-hover);
+	background: var(--o-primary-hover);
+	color: var(--o-primary-ink);
+}
+
+.magneroseo-wizard .magneroseo-button-quiet {
+	border-color: transparent;
+	background: transparent;
+}
+
+.magneroseo-wizard .button-small {
+	min-height: var(--o-control-height-small);
+	padding: 0 var(--o-space-3);
+	font-size: 13px;
+}
+
+.magneroseo-wizard .button-link-delete {
+	border-color: transparent;
+	background: transparent;
+	color: var(--o-danger);
+}
+
+.magneroseo-wizard .button-link-delete:hover {
+	border-color: var(--o-danger);
+	color: var(--o-danger);
+}
+
+.magneroseo-wizard .button:disabled {
+	border-color: var(--o-border);
+	background: var(--o-disabled-bg);
+	color: var(--o-muted);
+	cursor: not-allowed;
+}
+
+/* The messages of the last posted form and the notices of a blocked guide. */
+.magneroseo-wizard .magneroseo-wizard-notice,
+.magneroseo-wizard .notice {
+	padding: var(--o-space-3) var(--o-space-4);
+	border: 1px solid var(--o-border);
+	border-left-width: 4px;
+	border-radius: var(--o-radius-small);
+	background: var(--o-surface);
+}
+
+.magneroseo-wizard .magneroseo-wizard-notice.is-success {
+	border-color: var(--o-success);
+	background: var(--o-success-soft);
+}
+
+.magneroseo-wizard .magneroseo-wizard-notice.is-error,
+.magneroseo-wizard .notice-error {
+	border-color: var(--o-danger);
+	background: var(--o-danger-soft);
+}
+
+.magneroseo-wizard .magneroseo-wizard-notice:focus {
+	outline: none;
+}
+
+/* The facts beside the module choice and the details of the account connection. */
+.magneroseo-wizard .magneroseo-facts {
+	display: grid;
+	grid-template-columns: minmax(120px, max-content) minmax(0, 1fr);
+	gap: var(--o-space-2) var(--o-space-4);
+	margin: 0;
+}
+
+.magneroseo-wizard .magneroseo-facts > div {
+	display: contents;
+}
+
+.magneroseo-wizard .magneroseo-facts dt {
+	color: var(--o-muted);
+	font-weight: 600;
+}
+
+.magneroseo-wizard .magneroseo-facts dd {
+	margin: 0;
+}
+
+/*
+ * The Google card inside the Google step: the same blocks as on the Connections screen (the account row, the two property selects, the summary of a connected site, the small links), drawn with the tokens of the wizard.
+ * The card's icon tile is left out here (the step has its own heading); its badge stays at the end of the row.
+ */
+.magneroseo-wizard .magneroseo-module-card > .magneroseo-module-top {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.magneroseo-wizard .magneroseo-module-icon {
+	display: none;
+}
+
+.magneroseo-wizard .button.magneroseo-button-danger {
+	border-color: #e5c0ba;
+	background: var(--o-danger-soft);
+	color: var(--o-danger);
+}
+
+.magneroseo-wizard .button.magneroseo-button-danger:hover {
+	border-color: var(--o-danger);
+	background: var(--o-danger-soft);
+	color: var(--o-danger);
+}
+
+.magneroseo-wizard .magneroseo-link-button {
+	display: inline;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--o-primary);
+	font: inherit;
+	font-weight: 650;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.magneroseo-wizard .magneroseo-link-button:hover {
+	color: var(--o-primary-hover);
+}
+
+.magneroseo-wizard form.magneroseo-inline-form {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--o-space-2);
+	margin: 0;
+}
+
+.magneroseo-wizard .magneroseo-aux-form[hidden] {
+	display: none;
+}
+
+.magneroseo-wizard .magneroseo-google-account {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--o-space-3);
+	margin: 0 0 var(--o-space-4);
+	padding: var(--o-space-3);
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius-small);
+	background: var(--o-soft);
+}
+
+.magneroseo-wizard .magneroseo-google-avatar {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	border: 1px solid var(--o-border);
+	border-radius: 50%;
+	background: var(--o-surface);
+	color: var(--o-primary);
+	font-weight: 700;
+	text-transform: uppercase;
+}
+
+.magneroseo-wizard .magneroseo-google-who {
+	display: grid;
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-wizard .magneroseo-google-sub {
+	color: var(--o-muted);
+	font-size: 12px;
+}
+
+.magneroseo-wizard .magneroseo-google-account > .magneroseo-link-button {
+	flex: 1 0 100%;
+	padding-inline-start: 48px;
+	font-size: 13px;
+	text-align: start;
+}
+
+.magneroseo-wizard .magneroseo-google-fields .magneroseo-field {
+	margin: 0 0 var(--o-space-4);
+}
+
+.magneroseo-wizard .magneroseo-google-fields select {
+	width: 100%;
+	max-width: none;
+}
+
+.magneroseo-wizard .magneroseo-google-fields .magneroseo-field .description {
+	margin: 0;
+	color: var(--o-muted);
+}
+
+.magneroseo-wizard .magneroseo-google-link .magneroseo-consent {
+	margin: 0 0 var(--o-space-3);
+}
+
+.magneroseo-wizard .magneroseo-google-link .magneroseo-facts {
+	margin: 0 0 var(--o-space-3);
+}
+
+.magneroseo-wizard .magneroseo-google-link .magneroseo-actions {
+	margin-top: var(--o-space-3);
+}
+
+.magneroseo-wizard .magneroseo-google-refresh {
+	margin: var(--o-space-3) 0 0;
+	font-size: 13px;
+}
+
+.magneroseo-wizard .magneroseo-google-disconnect {
+	display: inline-block;
+}
+
+.magneroseo-wizard .magneroseo-google-disconnect[open] {
+	flex-basis: 100%;
+}
+
+.magneroseo-wizard .magneroseo-google-disconnect > summary {
+	display: inline-flex;
+	list-style: none;
+}
+
+.magneroseo-wizard .magneroseo-google-confirm {
+	display: grid;
+	gap: var(--o-space-2);
+	margin-top: var(--o-space-3);
+	padding: var(--o-space-3);
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius-small);
+}
+
+.magneroseo-wizard .magneroseo-google-confirm p {
+	margin: 0;
+}
+
+.magneroseo-wizard details.magneroseo-google-more {
+	margin: var(--o-space-4) 0 0;
+}
+
+.magneroseo-wizard details.magneroseo-google-more > summary {
+	display: inline-block;
+	color: var(--o-primary);
+	font-size: 13px;
+	font-weight: 650;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	list-style: none;
+	cursor: pointer;
+}
+
+.magneroseo-wizard details.magneroseo-google-more[open] > summary {
+	margin-bottom: var(--o-space-3);
+}
+
+/* The Google step: what is needed, the advanced client, one section per service, the totals of a first report. */
+.magneroseo-wizard .magneroseo-setup-google-prerequisite {
+	padding: var(--o-space-3) var(--o-space-4);
+	border: 1px solid var(--o-border);
+	border-left: 4px solid var(--o-warning);
+	border-radius: var(--o-radius-small);
+}
+
+.magneroseo-wizard .magneroseo-setup-google-client {
+	padding: var(--o-space-3) var(--o-space-4);
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius-small);
+}
+
+.magneroseo-wizard .magneroseo-setup-google-client > summary {
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.magneroseo-wizard .magneroseo-setup-google-client[open] > summary {
+	margin-bottom: var(--o-space-3);
+}
+
+.magneroseo-wizard .magneroseo-setup-google-service {
+	display: grid;
+	gap: var(--o-space-3);
+	padding-top: var(--o-space-4);
+	border-top: 1px solid var(--o-border);
+}
+
+.magneroseo-wizard .magneroseo-setup-google-service > h3 {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--o-space-2);
+	margin: 0;
+}
+
+/* The report source: each choice on its own line, the button under all of them. */
+.magneroseo-wizard .magneroseo-source-form {
+	display: grid;
+	gap: var(--o-space-3);
+	margin: 0;
+}
+
+.magneroseo-wizard .magneroseo-source-choices {
+	display: grid;
+	gap: var(--o-space-2);
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.magneroseo-wizard .magneroseo-source-choice {
+	margin: 0;
+}
+
+.magneroseo-wizard .magneroseo-source-choice label {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--o-space-2);
+	cursor: pointer;
+}
+
+.magneroseo-wizard .magneroseo-source-form .magneroseo-actions {
+	margin: 0;
+}
+
+/* The verification codes part: its groups and the disabled ad product fields. */
+.magneroseo-wizard .magneroseo-setup-codes-group {
+	display: grid;
+	gap: var(--o-space-3);
+	padding-top: var(--o-space-4);
+	border-top: 1px solid var(--o-border);
+}
+
+.magneroseo-wizard .magneroseo-setup-codes-group > h4 {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--o-space-2);
+	margin: 0;
+}
+
+.magneroseo-wizard .magneroseo-setup-codes .form-table,
+.magneroseo-wizard .magneroseo-setup-codes .form-table tbody,
+.magneroseo-wizard .magneroseo-setup-codes .form-table tr,
+.magneroseo-wizard .magneroseo-setup-codes .form-table th,
+.magneroseo-wizard .magneroseo-setup-codes .form-table td {
+	display: block;
+	width: 100%;
+	padding: 0;
+	text-align: left;
+}
+
+.magneroseo-wizard .magneroseo-setup-codes .form-table tr {
+	display: grid;
+	gap: var(--o-space-1);
+	margin-bottom: var(--o-space-3);
+}
+
+.magneroseo-wizard .magneroseo-setup-google-form {
+	display: grid;
+	gap: var(--o-space-2);
+	margin: 0;
+}
+
+.magneroseo-wizard .magneroseo-setup-google-form[aria-busy="true"] .button.is-busy {
+	cursor: progress;
+	opacity: 0.7;
+}
+
+.magneroseo-wizard .magneroseo-setup-google-result {
+	display: grid;
+	gap: var(--o-space-2);
+}
+
+.magneroseo-wizard .magneroseo-setup-google-totals {
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: var(--o-space-3);
+}
+
+.magneroseo-wizard .magneroseo-setup-google-totals > div {
+	display: grid;
+	gap: var(--o-space-1);
+	padding: var(--o-space-3);
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius-small);
+}
+
+.magneroseo-wizard .magneroseo-setup-google-totals dd {
+	color: var(--o-ink);
+	font-size: 22px;
+	font-weight: 700;
+}
+
+/* The review table. */
+.magneroseo-wizard .magneroseo-table-wrap {
+	overflow-x: auto;
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius-small);
+}
+
+.magneroseo-wizard .magneroseo-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.magneroseo-wizard .magneroseo-table th,
+.magneroseo-wizard .magneroseo-table td {
+	padding: var(--o-space-2) var(--o-space-3);
+	border-top: 1px solid var(--o-border);
+	text-align: left;
+	vertical-align: top;
+	overflow-wrap: anywhere;
+}
+
+.magneroseo-wizard .magneroseo-table thead th {
+	border-top: 0;
+	background: var(--o-surface-quiet);
+	color: var(--o-muted);
+	font-size: 12px;
+}
+
+/* A page the person may not use. */
+.magneroseo-wizard .magneroseo-state {
+	display: grid;
+	gap: var(--o-space-2);
+	padding: var(--o-space-6);
+	border: 1px solid var(--o-border);
+	border-radius: var(--o-radius);
+	background: var(--o-surface);
+	text-align: center;
+}
+
+.magneroseo-wizard .magneroseo-state-title {
+	color: var(--o-ink);
+	font-weight: 700;
+}
+
+/* Narrow screens: the rail becomes a row of numbers above the step, and the actions stack. */
+@media (max-width: 960px) {
+	.magneroseo-wizard .magneroseo-wizard-layout {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--o-space-4);
+		padding: var(--o-space-4) var(--o-space-4) var(--o-space-6);
+	}
+
+	.magneroseo-wizard .magneroseo-wizard-rail ol {
+		position: static;
+		display: flex;
+		gap: var(--o-space-1);
+		overflow-x: auto;
+		padding-bottom: var(--o-space-1);
+	}
+
+	.magneroseo-wizard .magneroseo-wizard-rail-link {
+		grid-template-columns: 28px;
+		padding: var(--o-space-1);
+	}
+
+	.magneroseo-wizard .magneroseo-wizard-rail-text {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
+@media (max-width: 600px) {
+	.magneroseo-wizard .magneroseo-wizard-head {
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: var(--o-space-3);
+		padding: var(--o-space-3) var(--o-space-4);
+	}
+
+	.magneroseo-wizard .magneroseo-wizard-progress {
+		grid-column: 1 / -1;
+		grid-row: 2;
+		width: 100%;
+	}
+
+	.magneroseo-wizard .magneroseo-card {
+		padding: var(--o-space-4);
+	}
+
+	.magneroseo-wizard h1 {
+		font-size: 22px;
+	}
+
+	.magneroseo-wizard .magneroseo-actions .button {
+		flex: 1 1 100%;
+	}
+
+	.magneroseo-wizard .magneroseo-actions .magneroseo-button-quiet {
+		margin-right: 0;
+	}
+
+	.magneroseo-wizard .magneroseo-facts {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.magneroseo-wizard * {
+		scroll-behavior: auto !important;
+		transition: none !important;
+	}
+}

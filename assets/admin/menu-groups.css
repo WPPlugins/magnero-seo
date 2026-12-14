@@ -1,0 +1,82 @@
+/*
+ * Magnero SEO: the group buttons of the plugin's entries in the WordPress admin menu (menu-groups.js).
+ *
+ * Every rule sits below the class that the script puts on the one top level entry of the plugin, so no other menu and nothing else of the admin is
+ * restyled; without the script none of it applies. The colours follow the dark admin colour schemes, with the light scheme as the one exception.
+ */
+
+#adminmenu .magneroseo-mg .magneroseo-mg-head {
+	margin: 0;
+	padding: 0;
+}
+
+#adminmenu .magneroseo-mg .magneroseo-mg-item + .magneroseo-mg-head {
+	margin-top: 4px;
+}
+
+#adminmenu .magneroseo-mg .magneroseo-mg-toggle {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0;
+	padding: 6px 12px;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: rgba(240, 246, 252, 0.6);
+	font: inherit;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	line-height: 1.4;
+	text-align: left;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+#adminmenu .magneroseo-mg .magneroseo-mg-toggle::after {
+	content: "";
+	flex: none;
+	width: 5px;
+	height: 5px;
+	border-right: 1.5px solid currentColor;
+	border-bottom: 1.5px solid currentColor;
+	transform: rotate(-45deg);
+}
+
+#adminmenu .magneroseo-mg .magneroseo-mg-toggle[aria-expanded="true"]::after {
+	transform: rotate(45deg);
+}
+
+#adminmenu .magneroseo-mg .magneroseo-mg-toggle:hover,
+#adminmenu .magneroseo-mg .magneroseo-mg-toggle:focus-visible {
+	color: #fff;
+}
+
+#adminmenu .magneroseo-mg .magneroseo-mg-toggle:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+
+#adminmenu .magneroseo-mg .magneroseo-mg-item[hidden] {
+	display: none;
+}
+
+.admin-color-light #adminmenu .magneroseo-mg .magneroseo-mg-toggle {
+	color: #555;
+}
+
+.admin-color-light #adminmenu .magneroseo-mg .magneroseo-mg-toggle:hover,
+.admin-color-light #adminmenu .magneroseo-mg .magneroseo-mg-toggle:focus-visible {
+	color: #000;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	#adminmenu .magneroseo-mg .magneroseo-mg-toggle::after {
+		transition: transform 0.15s ease;
+	}
+}

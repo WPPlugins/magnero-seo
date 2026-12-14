@@ -1,0 +1,18 @@
+Manrope variable, normal, weight 200–800; Google Fonts distribution.
+Downloaded 2026-10-11. SIL Open Font License 1.1; see OFL-Manrope.txt.
+Latin and Latin Extended subsets retain Turkish characters. No runtime CDN.
+
+manrope-latin-ext.woff2
+Source: https://fonts.gstatic.com/s/manrope/v20/xn7gYHE41ni1AdIRggmxSuXd.woff2
+SHA256: 3911b66d9f2e005a4b989223405d0e5032619c668597ba467cc76a23c8fffcfb
+Bytes: 15120
+
+manrope-latin.woff2
+Source: https://fonts.gstatic.com/s/manrope/v20/xn7gYHE41ni1AdIRggexSg.woff2
+SHA256: a30ddcd349703aff7464c34bef3fffdff405ee50c113440d7c8693c02d210972
+Bytes: 24836
+
+OFL-Manrope.txt
+Source: https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/OFL.txt
+SHA256: 58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b
+Bytes: 4387

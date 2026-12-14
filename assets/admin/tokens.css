@@ -1,0 +1,95 @@
+/*
+ * Magnero SEO admin: palette and local font.
+ *
+ * The font files sit in fonts/ next to this file (Manrope, SIL Open Font License 1.1, see fonts/OFL-Manrope.txt and
+ * fonts/SOURCES.txt). Nothing is requested from another address. The variables live on .magneroseo-admin, the wrapper the
+ * page prints, so no other admin screen sees them.
+ *
+ * Brand colours: navy #0b1e43, teal #42686e, accent #f98461, peach #fedaa2, mint #85b6a3, overlay #0e2e41, mist #f5f6f9,
+ * ink #3a3e48, muted #6a6e78 (the measured hero coral #dc4556 is its own token and is not an action or text colour). The derived
+ * ones (soft, hover, border, control border, quiet text on navy, the track of a switch that is off) and the
+ * success / warning / danger colours are separate: the accent is decoration and never a sign of an error. The values, the 12 px
+ * panel and 7 px field radii and the 4 / 8 / 12 / 16 / 24 / 32 / 48 px spacing scale are those of the original design
+ * (design/magnero-seo-ui-review/tokens.css); the sizes under the layout tokens are its page geometry.
+ *
+ * Icons: the sizes below are the only icon design tokens. The icons themselves are Hugeicons Free (Stroke Rounded, MIT
+ * License) files in hugeicons/ with their licence; components.css paints them in the colour of the text around them.
+ */
+@font-face {
+	font-family: "Magnero Manrope";
+	font-style: normal;
+	font-weight: 200 800;
+	font-display: swap;
+	src: url("fonts/manrope-latin-ext.woff2") format("woff2");
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+	font-family: "Magnero Manrope";
+	font-style: normal;
+	font-weight: 200 800;
+	font-display: swap;
+	src: url("fonts/manrope-latin.woff2") format("woff2");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.magneroseo-admin {
+	--o-bg: #f5f6f9;
+	--o-surface: #fff;
+	--o-text: #3a3e48;
+	--o-muted: #6a6e78;
+	--o-border: #dce1e7;
+	--o-control-border: #7c8b9a;
+	--o-primary: #42686e;
+	--o-primary-hover: #34565c;
+	--o-primary-ink: #fff;
+	--o-ink: #0b1e43;
+	--o-overlay: #0e2e41;
+	--o-accent: #f98461;
+	--o-accent-ink: #0b1e43;
+	--o-peach: #fedaa2;
+	--o-mint: #85b6a3;
+	--o-brand-coral: #dc4556;
+	--o-soft: #eef3f3;
+	--o-hover-border: #b7c6d5;
+	--o-quiet-on-navy: #b7c6d5;
+	--o-switch-off: #82929e;
+	--o-switch-off-border: #687e8e;
+	--o-danger: #b13e37;
+	--o-danger-soft: #fff0ed;
+	--o-warning: #86590c;
+	--o-warning-soft: #fff5df;
+	--o-success: #176a49;
+	--o-success-soft: #eaf5ed;
+	--o-focus: #42686e;
+	--o-icon-size: 24px;
+	--o-icon-size-small: 16px;
+	--o-radius: 12px;
+	--o-radius-small: 7px;
+	--o-shadow: 0 4px 20px #162e3210;
+	--o-shadow-strong: 0 16px 48px #0b1e4338;
+	--o-font: "Magnero Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--o-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+	--o-space-1: 4px;
+	--o-space-2: 8px;
+	--o-space-3: 12px;
+	--o-space-4: 16px;
+	--o-space-5: 24px;
+	--o-space-6: 32px;
+	--o-space-7: 48px;
+	--o-surface-quiet: #f7f8fa;
+	--o-disabled-bg: #eef0f3;
+	--o-scrim: #0e2e416b;
+	--o-control-height: 40px;
+	--o-control-height-small: 32px;
+	--o-field-height: 42px;
+	--o-sidebar-width: 220px;
+	--o-topbar-height: 70px;
+	--o-canvas-pad: 38px;
+	--o-adminbar-height: var(--wp-admin--admin-bar--height, 32px);
+	--o-check-size: 20px;
+	--o-drawer-width: 520px;
+	--o-dialog-width: 570px;
+	--o-layer-dialog: 100050;
+	--o-layer-toast: 100060;
+}

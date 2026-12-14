@@ -1,0 +1,21 @@
+{
+	"apiVersion": 3,
+	"name": "magnero-seo/local-hours",
+	"title": "Local business hours",
+	"category": "widgets",
+	"icon": "clock",
+	"description": "Shows the opening hours of one of your business locations: the stated days and the special dates that are today or later. Nothing is copied into the post: it is read from your Magnero SEO locations every time the page is made.",
+	"keywords": [ "hours", "opening", "business", "location" ],
+	"textdomain": "magnero-seo",
+	"attributes": {
+		"locationId": {
+			"type": "integer",
+			"default": 0,
+			"minimum": 0
+		}
+	},
+	"supports": {
+		"html": false,
+		"multiple": true
+	}
+}
